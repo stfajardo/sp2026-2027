@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INSTATly - Admin & Staff Management Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .brand-font { font-family: 'Quicksand', sans-serif; font-weight: 700; }
+        body { font-family: 'Inter', sans-serif; }
+        .liquid-glass {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px 0 rgba(114, 9, 18, 0.08);
+        }
+        .liquid-input {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(114, 9, 18, 0.2);
+        }
+        .liquid-input:focus {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: #720912;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(114, 9, 18, 0.15);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.03);
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(114, 9, 18, 0.25);
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(114, 9, 18, 0.45);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 via-emerald-50/20 to-rose-50/30 text-stone-800 h-full overflow-hidden">
+
+    <!-- Global Toast Banner -->
+    <div id="toast-banner" class="fixed top-4 right-4 z-50 hidden transition-all duration-300">
+        <div class="liquid-glass border-l-4 border-[#0F4C3A] text-stone-800 px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 text-xs">
+            <svg class="w-5 h-5 text-[#0F4C3A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <span id="toast-message">Admin notification message</span>
+        </div>
+    </div>
+
+    <!-- ================= ADMIN AUTHENTICATION VIEW ================= -->
+    <div id="admin-auth-view" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+        <!-- Ambient Glow Backgrounds -->
+        <div class="absolute -top-32 -right-32 w-96 h-96 bg-[#720912]/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-32 -left-32 w-96 h-96 bg-[#0F4C3A]/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="w-full max-w-md liquid-glass rounded-3xl p-8 shadow-2xl relative z-10 space-y-6">
+            <div class="text-center space-y-2">
+                <img src="INSTATly Final Logo.png" alt="INSTATly Logo" class="h-14 mx-auto object-contain drop-shadow-sm" onerror="this.src='https://placehold.co/180x45/720912/ffffff?text=INSTATly+Admin'">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-[#720912] text-white brand-font text-[10px] uppercase tracking-widest shadow-sm">
+                        Admin & Staff Control Desk
+                    </span>
+                </div>
+            </div>
+
+            <form onsubmit="handleAdminLoginSubmit(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1 uppercase tracking-wider text-[10px]">EMAIL ADDRESS <span class="text-[#720912]">*</span></label>
+                    <input type="email" id="admin-login-email" required value="cramos@up.edu.ph" placeholder="staff@up.edu.ph" class="w-full px-4 py-3 rounded-xl liquid-input text-stone-800 text-xs font-semibold">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1 uppercase tracking-wider text-[10px]">Password <span class="text-[#720912]">*</span></label>
+                    <div class="relative">
+                        <input type="password" id="admin-login-password" required value="adminpassword123" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl liquid-input text-stone-800 text-xs pr-12 font-semibold">
+                        <button type="button" onclick="toggleAdminPasswordVisibility('admin-login-password', this)" class="absolute right-3.5 top-3.5 text-stone-500 hover:text-stone-800 text-[10px] font-bold">Show</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] pt-1">
+                    <label class="flex items-center space-x-2 text-stone-600 cursor-pointer">
+                        <input type="checkbox" checked class="rounded text-[#720912] focus:ring-[#720912]">
+                        <span>Remember me</span>
+                    </label>
+                    <button type="button" onclick="showToast('Password reset link sent to your registered UP Mail.')" class="text-[#720912] font-bold hover:underline">Forgot password?</button>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-[#720912] to-[#0F4C3A] text-white brand-font rounded-xl shadow-lg hover:opacity-95 transition text-xs flex items-center justify-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                        <span>Sign In</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 text-center text-xs text-stone-600">
+                Don't have an account yet? 
+                <button onclick="toggleAuthMode('register')" class="text-[#0F4C3A] brand-font hover:underline ml-1">Create an Account</button>
+            </div>
+
+            <!-- Registration Form -->
+            <div id="register-form-container" class="hidden mt-4 pt-4 border-t border-stone-200/60">
+                <form onsubmit="handleRegisterSubmit(event)" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="reg-first-name" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">First Name <span class="text-[#720912]">*</span></label>
+                            <input type="text" id="reg-first-name" autocomplete="given-name" required placeholder="Juan" class="w-full px-3 py-2 rounded-lg liquid-input text-stone-800 text-xs focus:ring-2 focus:ring-[#0F4C3A] outline-none">
+                        </div>
+                        <div>
+                            <label for="reg-last-name" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">Last Name <span class="text-[#720912]">*</span></label>
+                            <input type="text" id="reg-last-name" autocomplete="family-name" required placeholder="Dela Cruz" class="w-full px-3 py-2 rounded-lg liquid-input text-stone-800 text-xs focus:ring-2 focus:ring-[#0F4C3A] outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="reg-student-no" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">Student Number <span class="text-[#720912]">*</span></label>
+                        <input type="text" id="reg-student-no" pattern="\d{4}-\d{5}" title="Format: YYYY-XXXXX (e.g., 2016-12345)" required placeholder="2016-12345" class="w-full px-3 py-2 rounded-lg liquid-input text-stone-800 text-xs focus:ring-2 focus:ring-[#0F4C3A] outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="reg-program" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">Program <span class="text-[#720912]">*</span></label>
+                            <select id="reg-program" required class="w-full px-3 py-2 rounded-lg liquid-input text-stone-800 text-xs bg-white/60 focus:ring-2 focus:ring-[#0F4C3A] outline-none">
+                                <option value="" disabled>Select Program</option>
+                                <option value="BS Statistics" selected>BS Statistics</option>
+                                <option value="MS Statistics">MS Statistics</option>
+                                <option value="PhD Statistics">PhD Statistics</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="reg-grad-year" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">Graduation Year <span class="text-[#720912]">*</span></label>
+                            <input type="number" id="reg-grad-year" min="1950" max="2035" required value="2020" class="w-full px-3 py-2 rounded-lg liquid-input text-stone-800 text-xs focus:ring-2 focus:ring-[#0F4C3A] outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="reg-email" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">Email Address <span class="text-[#720912]">*</span></label>
+                        <input type="email" id="reg-email" autocomplete="email" required placeholder="alumni@uplb.edu.ph" class="w-full px-3 py-2 rounded-lg liquid-input text-stone-800 text-xs focus:ring-2 focus:ring-[#0F4C3A] outline-none">
+                    </div>
+                    <div>
+                        <label for="reg-password" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">Password <span class="text-[#720912]">*</span></label>
+                        <div class="relative">
+                            <input type="password" id="reg-password" minlength="8" autocomplete="new-password" required placeholder="••••••••" class="w-full px-3 py-2 rounded-lg liquid-input text-stone-800 text-xs pr-12 focus:ring-2 focus:ring-[#0F4C3A] outline-none">
+                            <button type="button" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Toggle password visibility" class="absolute right-3 top-2.5 text-stone-500 hover:text-stone-800 text-[11px] font-bold transition-colors">Show</button>
+                        </div>
+                        <p class="text-[10px] text-stone-500 mt-1">Must be at least 8 characters long.</p>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 px-4 bg-gradient-to-r from-[#0F4C3A] to-[#082a20] text-white brand-font rounded-xl shadow-lg hover:opacity-95 transition text-xs mt-2 active:scale-[0.98]">
+                        Create Account
+                    </button>
+                </form>
+                <div class="mt-4 text-center text-xs text-stone-600">
+                    Already have an account? 
+                    <button onclick="toggleAuthMode('login')" class="text-[#720912] brand-font hover:underline ml-1">Sign In</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= MAIN ADMIN APP VIEW ================= -->
+    <div id="admin-main-app-view" class="hidden flex h-screen overflow-hidden">
+
+        <!-- ================= SIDEBAR NAVIGATION ================= -->
+        <aside class="w-64 liquid-glass border-r border-stone-200/60 flex flex-col justify-between p-4 shrink-0 z-20">
+            <div class="space-y-6">
+                <!-- Branding Header -->
+                <div class="px-2 pt-2 text-center">
+                    <img src="INSTATly Final Logo.png" alt="INSTATly Logo" class="h-12 mx-auto mb-1 object-contain drop-shadow-sm" onerror="this.src='https://placehold.co/180x45/720912/ffffff?text=INSTATly+Admin'">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#720912] text-white brand-font text-[9px] uppercase tracking-wider shadow-sm">
+                        Admin & Staff Control Desk
+                    </span>
+                </div>
+
+                <!-- Navigation Links -->
+            <nav class="space-y-1 text-xs font-bold">
+                <button onclick="switchAdminTab('dashboard', this)" class="admin-nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl bg-[#720912] text-white shadow-sm transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                    <span>Dashboard</span>
+                </button>
+
+                <button onclick="switchAdminTab('alumni', this)" class="admin-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-stone-700 hover:bg-stone-100/80 transition">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <span>Alumni & Verification</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-bold">2</span>
+                </button>
+
+                <button onclick="switchAdminTab('content', this)" class="admin-nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-stone-700 hover:bg-stone-100/80 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                    <span>Content & Feed</span>
+                </button>
+
+                <button onclick="switchAdminTab('jobs', this)" class="admin-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-stone-700 hover:bg-stone-100/80 transition">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <span>Job Approvals</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded-full bg-rose-100 text-[#720912] text-[9px] font-bold">1</span>
+                </button>
+
+                <button onclick="switchAdminTab('donations', this)" class="admin-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-stone-700 hover:bg-stone-100/80 transition">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Giving & Verification</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-bold">1</span>
+                </button>
+
+                <button onclick="switchAdminTab('helpdesk', this)" class="admin-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-stone-700 hover:bg-stone-100/80 transition">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636l3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <span>Help Desk & FAQs</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-[#0F4C3A] text-[9px] font-bold">2</span>
+                </button>
+
+                <button onclick="switchAdminTab('reports', this)" class="admin-nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-stone-700 hover:bg-stone-100/80 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Reports & Audit Logs</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Sidebar Bottom Footer Log Out Button -->
+        <div class="pt-4 border-t border-stone-200/60 text-center">
+            <button onclick="handleAdminLogout()" class="w-full py-2.5 px-3 bg-stone-100 hover:bg-rose-100 text-stone-700 hover:text-[#720912] font-bold rounded-xl text-xs transition flex items-center justify-center space-x-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span>Log Out</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ================= MAIN ADMIN CONTENT AREA ================= -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        
+        <!-- Static Admin Header Bar -->
+        <header class="shrink-0 z-10 liquid-glass border-b border-stone-200/60 px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <h1 id="admin-page-title" class="text-xl brand-font text-[#720912]">Dashboard</h1>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#0F4C3A] text-[10px] font-bold uppercase tracking-wider hidden sm:inline-block">System Operational</span>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <!-- Quick Search Bar -->
+                <div class="relative w-56 hidden lg:block">
+                    <input type="text" placeholder="Search tickets, alumni..." class="w-full pl-8 pr-3 py-1.5 rounded-xl liquid-input text-xs">
+                    <svg class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+
+                <!-- Upper Right Staff Profile Badge -->
+                <div onclick="switchAdminTab('profile')" class="flex items-center space-x-2.5 pl-3 border-l border-stone-200 cursor-pointer hover:opacity-80 transition group" title="View Admin Profile">
+                    <div id="admin-header-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#0F4C3A] to-[#720912] text-white flex items-center justify-center brand-font shadow-sm text-xs font-bold shrink-0">CR</div>
+                    <div class="text-left">
+                        <div id="admin-header-staff-name" class="font-bold text-stone-800 text-xs leading-tight group-hover:text-[#720912] transition">Prof. Clarissa Ramos</div>
+                        <div class="text-[10px] text-[#0F4C3A] font-semibold">Staff / Admin</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- WORKSPACE 3-DIVISION CONTAINER -->
+        <div class="flex-1 flex overflow-hidden">
+            
+            <!-- DIVISION 2 (CENTER WORKSPACE): Main Tab Canvas -->
+            <main class="flex-1 p-5 overflow-y-auto custom-scrollbar">
+
+                <!-- 1. DASHBOARD TAB -->
+                <div id="admin-tab-dashboard" class="space-y-5">
+                    
+                    <!-- KPI Metric Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        
+                        <!-- Metric 1: Pending Verifications -->
+                        <div onclick="switchAdminTab('alumni')" class="liquid-glass rounded-2xl p-3.5 shadow-sm space-y-1.5 border-l-4 border-amber-500 cursor-pointer hover:shadow-md transition group">
+                            <div class="flex justify-between items-center text-[11px] text-stone-500 font-semibold">
+                                <span>Unmatched Registrations</span>
+                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-bold">Review Needed</span>
+                            </div>
+                            <div class="text-xl brand-font text-stone-900">2 Accounts</div>
+                            <div class="flex items-center justify-between text-[10px] text-stone-500 pt-1 border-t border-stone-100">
+                                <span class="truncate">Requires manual review</span>
+                                <span class="text-amber-800 font-bold group-hover:underline shrink-0">View All &rarr;</span>
+                            </div>
+                        </div>
+
+                        <!-- Metric 2: Job Approvals -->
+                        <div onclick="switchAdminTab('jobs')" class="liquid-glass rounded-2xl p-3.5 shadow-sm space-y-1.5 border-l-4 border-[#720912] cursor-pointer hover:shadow-md transition group">
+                            <div class="flex justify-between items-center text-[11px] text-stone-500 font-semibold">
+                                <span>Pending Job Posts</span>
+                                <span class="px-2 py-0.5 rounded-full bg-rose-100 text-[#720912] text-[9px] font-bold">Action Req.</span>
+                            </div>
+                            <div class="text-xl brand-font text-stone-900">1 Post</div>
+                            <div class="flex items-center justify-between text-[10px] text-stone-500 pt-1 border-t border-stone-100">
+                                <span class="truncate">Awaiting approval</span>
+                                <span class="text-[#720912] font-bold group-hover:underline shrink-0">View All &rarr;</span>
+                            </div>
+                        </div>
+
+                        <!-- Metric 3: Donation Verification -->
+                        <div onclick="switchAdminTab('donations')" class="liquid-glass rounded-2xl p-3.5 shadow-sm space-y-1.5 border-l-4 border-[#0F4C3A] cursor-pointer hover:shadow-md transition group">
+                            <div class="flex justify-between items-center text-[11px] text-stone-500 font-semibold">
+                                <span>Pending Donation Proofs</span>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#0F4C3A] text-[9px] font-bold">Verify</span>
+                            </div>
+                            <div class="text-xl brand-font text-stone-900">1 Submission</div>
+                            <div class="flex items-center justify-between text-[10px] text-stone-500 pt-1 border-t border-stone-100">
+                                <span class="truncate">Awaiting bank verification</span>
+                                <span class="text-[#0F4C3A] font-bold group-hover:underline shrink-0">View All &rarr;</span>
+                            </div>
+                        </div>
+
+                        <!-- Metric 4: Open Inquiries -->
+                        <div onclick="switchAdminTab('helpdesk')" class="liquid-glass rounded-2xl p-3.5 shadow-sm space-y-1.5 border-l-4 border-blue-500 cursor-pointer hover:shadow-md transition group">
+                            <div class="flex justify-between items-center text-[11px] text-stone-500 font-semibold">
+                                <span>Open Support Tickets</span>
+                                <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[9px] font-bold">Help Desk</span>
+                            </div>
+                            <div class="text-xl brand-font text-stone-900">2 Inquiries</div>
+                            <div class="flex items-center justify-between text-[10px] text-stone-500 pt-1 border-t border-stone-100">
+                                <span class="truncate">New & in-progress tickets</span>
+                                <span class="text-blue-800 font-bold group-hover:underline shrink-0">View All &rarr;</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Active Donation Drive Progress & Line Diagram Chart Card -->
+                    <div class="liquid-glass rounded-3xl p-5 space-y-4 shadow-sm border border-stone-200/60">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200/60 pb-3">
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <h3 class="text-sm brand-font text-[#0F4C3A]">Active Donation Drive & Revenue Trends</h3>
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#0F4C3A] text-[9px] font-bold uppercase">Live Progress</span>
+                                </div>
+                                <p class="text-[11px] text-stone-500">Real-time fundraising progress for active drives and monthly contribution analysis.</p>
+                            </div>
+                            <button onclick="switchAdminTab('donations')" class="px-3 py-1.5 bg-[#0F4C3A] text-white brand-font rounded-xl text-xs hover:bg-[#082a20] transition shadow-xs shrink-0 self-start sm:self-auto">
+                                Manage Drives & Verification &rarr;
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-center">
+                            
+                            <!-- Left: Active Campaign Progress Box -->
+                            <div class="p-4 rounded-2xl bg-white/80 border border-stone-200/70 space-y-3 shadow-xs">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] brand-font uppercase text-stone-400">Featured Drive</span>
+                                    <span class="px-2 py-0.5 rounded bg-rose-100 text-[#720912] text-[9px] font-bold">45% Reached</span>
+                                </div>
+                                <div>
+                                    <h4 class="brand-font text-stone-900 text-xs leading-tight">INSTAT Computer Lab Modernization & HPC Unit 2026</h4>
+                                    <p class="text-[10px] text-stone-500 mt-0.5">Target: ₱100,000.00 • Ends Dec 31</p>
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    <div class="flex justify-between items-center text-[11px] font-bold">
+                                        <span class="text-[#0F4C3A]">₱45,000.00 Confirmed</span>
+                                        <span class="text-stone-500">Target: ₱100k</span>
+                                    </div>
+                                    <div class="w-full bg-stone-100 rounded-full h-3 overflow-hidden p-0.5 border border-stone-200/80">
+                                        <div class="bg-gradient-to-r from-[#720912] to-[#0F4C3A] h-2 rounded-full transition-all duration-500" style="width: 45%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 border-t border-stone-100 grid grid-cols-2 gap-2 text-center text-[10px]">
+                                    <div class="p-2 rounded-xl bg-stone-50">
+                                        <span class="block text-stone-400">Total Donors</span>
+                                        <strong class="text-stone-800 text-xs brand-font">18 Alumni</strong>
+                                    </div>
+                                    <div class="p-2 rounded-xl bg-stone-50">
+                                        <span class="block text-stone-400">Avg. Gift</span>
+                                        <strong class="text-[#0F4C3A] text-xs brand-font">₱2,500</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right (2 Cols): Line Diagram Chart (SVG Trend Chart) -->
+                            <div class="lg:col-span-2 p-4 rounded-2xl bg-white/80 border border-stone-200/70 space-y-3 shadow-xs">
+                                <div class="flex items-center justify-between text-xs">
+                                    <div>
+                                        <h4 class="font-bold text-stone-800 text-xs">Monthly Donation Contributions (2026)</h4>
+                                        <p class="text-[10px] text-stone-500">Accumulated verified funds over time (in PHP)</p>
+                                    </div>
+                                    <div class="flex items-center space-x-3 text-[10px] font-semibold">
+                                        <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-[#0F4C3A]"></span><span>Confirmed</span></span>
+                                        <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-[#720912]"></span><span>Target Trend</span></span>
+                                    </div>
+                                </div>
+
+                                <!-- Line Diagram SVG -->
+                                <div class="relative w-full h-44 pt-2">
+                                    <svg class="w-full h-full overflow-visible" viewBox="0 0 500 150" preserveAspectRatio="none">
+                                        <defs>
+                                            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#0F4C3A" stop-opacity="0.25"/>
+                                                <stop offset="100%" stop-color="#0F4C3A" stop-opacity="0.0"/>
+                                            </linearGradient>
+                                            <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+                                                <stop offset="0%" stop-color="#720912"/>
+                                                <stop offset="50%" stop-color="#0F4C3A"/>
+                                                <stop offset="100%" stop-color="#0F4C3A"/>
+                                            </linearGradient>
+                                        </defs>
+
+                                        <!-- Horizontal Grid Lines -->
+                                        <line x1="0" y1="20" x2="500" y2="20" stroke="#E5E7EB" stroke-dasharray="4 4" stroke-width="1"/>
+                                        <line x1="0" y1="60" x2="500" y2="60" stroke="#E5E7EB" stroke-dasharray="4 4" stroke-width="1"/>
+                                        <line x1="0" y1="100" x2="500" y2="100" stroke="#E5E7EB" stroke-dasharray="4 4" stroke-width="1"/>
+                                        <line x1="0" y1="140" x2="500" y2="140" stroke="#E5E7EB" stroke-width="1"/>
+
+                                        <!-- Y-Axis Labels -->
+                                        <text x="5" y="16" font-size="9" fill="#9CA3AF" font-family="Inter">₱60k</text>
+                                        <text x="5" y="56" font-size="9" fill="#9CA3AF" font-family="Inter">₱40k</text>
+                                        <text x="5" y="96" font-size="9" fill="#9CA3AF" font-family="Inter">₱20k</text>
+
+                                        <!-- Target Line (Dashed Red) -->
+                                        <path d="M 40 120 Q 200 90, 480 40" fill="none" stroke="#720912" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.6"/>
+
+                                        <!-- Area Fill under Curve -->
+                                        <path d="M 40 130 L 40 125 C 110 115, 170 100, 240 75 C 310 50, 400 45, 480 25 L 480 140 L 40 140 Z" fill="url(#areaGrad)"/>
+
+                                        <!-- Solid Line Diagram Curve -->
+                                        <path d="M 40 125 C 110 115, 170 100, 240 75 C 310 50, 400 45, 480 25" fill="none" stroke="url(#lineGrad)" stroke-width="3" stroke-linecap="round"/>
+
+                                        <!-- Data Points / Nodes -->
+                                        <g>
+                                            <circle cx="40" cy="125" r="4" fill="#720912" stroke="#FFFFFF" stroke-width="2"/>
+                                            <circle cx="120" cy="115" r="4" fill="#720912" stroke="#FFFFFF" stroke-width="2"/>
+                                            <circle cx="200" cy="95" r="4" fill="#0F4C3A" stroke="#FFFFFF" stroke-width="2"/>
+                                            <circle cx="280" cy="70" r="4" fill="#0F4C3A" stroke="#FFFFFF" stroke-width="2"/>
+                                            <circle cx="360" cy="50" r="4" fill="#0F4C3A" stroke="#FFFFFF" stroke-width="2"/>
+                                            <circle cx="480" cy="25" r="5" fill="#0F4C3A" stroke="#FFFFFF" stroke-width="2.5"/>
+                                        </g>
+
+                                        <!-- Value Callout Bubble on latest point -->
+                                        <g transform="translate(425, 2)">
+                                            <rect width="60" height="18" rx="6" fill="#0F4C3A"/>
+                                            <text x="30" y="12" font-size="9" fill="#FFFFFF" font-weight="bold" text-anchor="middle" font-family="Inter">₱45,000</text>
+                                        </g>
+                                    </svg>
+                                </div>
+
+                                <!-- X-Axis Month Labels -->
+                                <div class="flex justify-between px-6 text-[10px] text-stone-400 font-medium pt-1">
+                                    <span>Jun</span>
+                                    <span>Jul</span>
+                                    <span>Aug</span>
+                                    <span>Sep</span>
+                                    <span>Oct</span>
+                                    <span>Nov (Now)</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Quick Action Triggers Box -->
+                    <div class="liquid-glass rounded-3xl p-5 space-y-3.5 shadow-sm border border-stone-200/60">
+                        <div class="flex items-center justify-between border-b border-stone-200/60 pb-2.5">
+                            <div>
+                                <h3 class="text-sm brand-font text-[#720912]">Quick Content Publishing</h3>
+                                <p class="text-[11px] text-stone-500">Post announcements, events, calls, or donation drives directly to the alumni feed.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[11px]">
+                            <button onclick="openCreatePostModal('announcement')" class="p-3.5 rounded-2xl bg-white/70 border border-stone-200/80 shadow-sm hover:border-[#720912] transition text-left space-y-1 group">
+                                <div class="w-7 h-7 rounded-xl bg-emerald-100 text-[#0F4C3A] flex items-center justify-center font-bold text-xs">📢</div>
+                                <div class="font-bold text-stone-800 group-hover:text-[#720912]">Post Announcement</div>
+                                <div class="text-[10px] text-stone-500">Share institute news & faculty updates</div>
+                            </button>
+                            <button onclick="openCreatePostModal('event')" class="p-3.5 rounded-2xl bg-white/70 border border-stone-200/80 shadow-sm hover:border-[#720912] transition text-left space-y-1 group">
+                                <div class="w-7 h-7 rounded-xl bg-rose-100 text-[#720912] flex items-center justify-center font-bold text-xs">📅</div>
+                                <div class="font-bold text-stone-800 group-hover:text-[#720912]">Create Event</div>
+                                <div class="text-[10px] text-stone-500">Publish homecoming or colloquium schedule</div>
+                            </button>
+                            <button onclick="openCreatePostModal('call')" class="p-3.5 rounded-2xl bg-white/70 border border-stone-200/80 shadow-sm hover:border-[#720912] transition text-left space-y-1 group">
+                                <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">🤝</div>
+                                <div class="font-bold text-stone-800 group-hover:text-[#720912]">Call for Mentors</div>
+                                <div class="text-[10px] text-stone-500">Request alumni speakers or SP advisers</div>
+                            </button>
+                            <button onclick="openCreatePostModal('drive')" class="p-3.5 rounded-2xl bg-white/70 border border-stone-200/80 shadow-sm hover:border-[#0F4C3A] transition text-left space-y-1 group">
+                                <div class="w-7 h-7 rounded-xl bg-teal-100 text-[#0F4C3A] flex items-center justify-center font-bold text-xs">💚</div>
+                                <div class="font-bold text-stone-800 group-hover:text-[#0F4C3A]">Create Donation Drive</div>
+                                <div class="text-[10px] text-stone-500">Launch new fundraising campaign</div>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 2. ALUMNI & IDENTITY MANAGEMENT TAB -->
+                <div id="admin-tab-alumni" class="hidden space-y-6">
+                    
+                    <!-- Top Action Bar: Master List Upload & Filters -->
+                    <div class="liquid-glass rounded-3xl p-5 shadow-sm space-y-4 border border-stone-200/60">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-200/60 pb-3">
+                            <div>
+                                <h3 class="text-base brand-font text-[#720912]">INSTAT Master Alumni Directory & Verification</h3>
+                                <p class="text-xs text-stone-500">Upload official INSTAT graduate records for automatic account verification or review manual sign-up matches.</p>
+                            </div>
+                            <button onclick="openImportMasterListModal()" class="px-4 py-2 bg-[#0F4C3A] text-white brand-font rounded-xl text-xs shadow hover:bg-[#082a20] transition flex items-center space-x-2 shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                <span>Import Master Records (CSV)</span>
+                            </button>
+                        </div>
+
+                        <!-- Unmatched Registration Review Queue (M1.2) -->
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">Pending Review</span>
+                                <h4 class="brand-font text-stone-900 text-xs">Unmatched Registrations Awaiting Verification</h4>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-stone-200 text-stone-500 uppercase tracking-wider text-[10px] font-bold">
+                                            <th class="py-2.5 px-3">Registrant Name</th>
+                                            <th class="py-2.5 px-3">Student No.</th>
+                                            <th class="py-2.5 px-3">Program & Year</th>
+                                            <th class="py-2.5 px-3">Submitted Email</th>
+                                            <th class="py-2.5 px-3">Discrepancy Reason</th>
+                                            <th class="py-2.5 px-3 text-right">Verification Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="unmatched-queue-tbody" class="divide-y divide-stone-100 text-stone-700">
+                                        
+                                        <tr class="hover:bg-white/50">
+                                            <td class="py-3 px-3 font-bold text-stone-800">Marco Valenzuela</td>
+                                            <td class="py-3 px-3 font-mono">2017-98765</td>
+                                            <td class="py-3 px-3">BS Statistics (2021)</td>
+                                            <td class="py-3 px-3">marco.val@gmail.com</td>
+                                            <td class="py-3 px-3 text-amber-700 text-[11px]">Email differs from initial list record</td>
+                                            <td class="py-3 px-3 text-right space-x-1">
+                                                <button onclick="approveAccountVerification(this, 'Marco Valenzuela')" class="px-3 py-1 bg-[#0F4C3A] text-white font-bold rounded-lg text-[10px] shadow hover:bg-[#082a20]">Approve Account</button>
+                                                <button onclick="rejectAccountVerification(this, 'Marco Valenzuela')" class="px-3 py-1 bg-stone-200 text-stone-700 font-bold rounded-lg text-[10px] hover:bg-rose-100 hover:text-[#720912]">Reject</button>
+                                            </td>
+                                        </tr>
+
+                                        <tr class="hover:bg-white/50">
+                                            <td class="py-3 px-3 font-bold text-stone-800">Elena Rostova</td>
+                                            <td class="py-3 px-3 font-mono">2015-44321</td>
+                                            <td class="py-3 px-3">MS Statistics (2019)</td>
+                                            <td class="py-3 px-3">elena.rostova@analytics.com</td>
+                                            <td class="py-3 px-3 text-amber-700 text-[11px]">Student number format mismatch</td>
+                                            <td class="py-3 px-3 text-right space-x-1">
+                                                <button onclick="approveAccountVerification(this, 'Elena Rostova')" class="px-3 py-1 bg-[#0F4C3A] text-white font-bold rounded-lg text-[10px] shadow hover:bg-[#082a20]">Approve Account</button>
+                                                <button onclick="rejectAccountVerification(this, 'Elena Rostova')" class="px-3 py-1 bg-stone-200 text-stone-700 font-bold rounded-lg text-[10px] hover:bg-rose-100 hover:text-[#720912]">Reject</button>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- 3. CONTENT & FEED MANAGEMENT TAB -->
+                <div id="admin-tab-content" class="hidden space-y-6">
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl brand-font text-[#720912]">Published Feed Content & Interactions</h3>
+                            <p class="text-xs text-stone-600">Manage announcements, events, calls, and inspect alumni engagement lists.</p>
+                        </div>
+                        <button onclick="openCreatePostModal('announcement')" class="px-4 py-2 bg-[#720912] text-white brand-font rounded-xl text-xs shadow hover:bg-[#50060c] transition">
+                            + Create New Post
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        
+                        <!-- Content Card 1: Event with Attendee Viewer -->
+                        <div class="liquid-glass rounded-2xl p-5 space-y-3 shadow-sm border border-stone-200/60">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-[#720912] text-[10px] font-bold uppercase">Event</span>
+                                <span class="text-[10px] text-stone-400">Published Nov 2026</span>
+                            </div>
+                            <h4 class="brand-font text-stone-900 text-sm">INSTAT Annual Alumni Homecoming 2026</h4>
+                            <p class="text-xs text-stone-600">Grand alumni gathering and technical research colloquium at UPLB Lecture Hall.</p>
+                            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/60 flex items-center justify-between text-xs">
+                                <div>
+                                    <strong class="text-[#0F4C3A]">52 Alumni Registered Attending</strong>
+                                    <div class="text-[10px] text-stone-500">Via "I'll Attend" feed interaction</div>
+                                </div>
+                                <button onclick="openAttendeesInspectorModal('INSTAT Annual Alumni Homecoming 2026')" class="px-3 py-1.5 bg-[#0F4C3A] text-white brand-font rounded-lg text-xs shadow hover:bg-[#082a20]">View Attendee List</button>
+                            </div>
+                        </div>
+
+                        <!-- Content Card 2: Academic Call with Responses -->
+                        <div class="liquid-glass rounded-2xl p-5 space-y-3 shadow-sm border border-stone-200/60">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">Call for Mentors</span>
+                                <span class="text-[10px] text-stone-400">Published Yesterday</span>
+                            </div>
+                            <h4 class="brand-font text-stone-900 text-sm">Call for Alumni Industry Mentors & SP Co-Advisers</h4>
+                            <p class="text-xs text-stone-600">Seeking statisticians to co-advise graduating undergraduate students in capstone research.</p>
+                            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/60 flex items-center justify-between text-xs">
+                                <div>
+                                    <strong class="text-amber-900">29 Alumni Responded Interested</strong>
+                                    <div class="text-[10px] text-stone-500">Via "I'm Interested" feed interaction</div>
+                                </div>
+                                <button onclick="openInterestsInspectorModal('Call for Alumni Industry Mentors')" class="px-3 py-1.5 bg-amber-800 text-white brand-font rounded-lg text-xs shadow hover:bg-amber-900">View Interested Alumni</button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- 4. JOB POST APPROVALS TAB (M5.3) -->
+                <div id="admin-tab-jobs" class="hidden space-y-6">
+                    
+                    <div>
+                        <h3 class="text-xl brand-font text-[#720912]">Alumni Job Post Moderation</h3>
+                        <p class="text-xs text-stone-600">Review job opportunities submitted by alumni before they are published to the main feed.</p>
+                    </div>
+
+                    <div class="liquid-glass rounded-3xl p-6 shadow-sm border border-stone-200/60 space-y-4">
+                        <div class="flex items-center justify-between border-b border-stone-200/60 pb-3">
+                            <h4 class="brand-font text-stone-900 text-sm">Pending Job Posts Awaiting Approval (1)</h4>
+                            <span class="text-xs text-stone-500">Committee Approval Required</span>
+                        </div>
+
+                        <!-- Pending Job Item -->
+                        <div id="pending-job-item-1" class="p-5 rounded-2xl bg-white/80 border border-stone-200 space-y-3">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[9px] font-bold uppercase">Full-Time Job</span>
+                                    <h4 class="brand-font text-stone-900 text-base mt-1">Lead Data Scientist - Healthcare Analytics</h4>
+                                    <p class="text-xs text-stone-500">Submitted by: <strong>Maria Santos (BS Stat '18)</strong> • Submitted 2 hours ago</p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Pending Review</span>
+                            </div>
+
+                            <p class="text-xs text-stone-700 leading-relaxed">
+                                Seeking a Lead Data Scientist to direct predictive patient outcome models in health informatics. Requirements: MS/BS Statistics, R/Python proficiency, 3+ years experience.
+                            </p>
+
+                            <div class="p-3 rounded-xl bg-stone-50 text-xs space-y-1 text-stone-700">
+                                <div><strong>Company:</strong> HealthData Philippines</div>
+                                <div><strong>Location:</strong> Taguig City / Hybrid</div>
+                                <div><strong>Application Contact:</strong> careers@healthdata.ph</div>
+                            </div>
+
+                            <div class="flex justify-end space-x-2 pt-2 border-t border-stone-200">
+                                <button onclick="rejectJobPost('pending-job-item-1', 'Lead Data Scientist')" class="px-4 py-2 bg-stone-200 text-stone-700 brand-font rounded-xl text-xs hover:bg-rose-100 hover:text-[#720912] transition">Reject with Reason</button>
+                                <button onclick="approveJobPost('pending-job-item-1', 'Lead Data Scientist')" class="px-5 py-2 bg-[#720912] text-white brand-font rounded-xl text-xs shadow hover:bg-[#50060c] transition">Approve & Publish to Feed</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 5. GIVING & DONATION VERIFICATIONS TAB (M4.4) -->
+                <div id="admin-tab-donations" class="hidden space-y-6">
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl brand-font text-[#0F4C3A]">Donation Records Verification Desk</h3>
+                            <p class="text-xs text-stone-600">Cross-check submitted donation receipts with receiving bank accounts and issue official acknowledgment certificates.</p>
+                        </div>
+                        <button onclick="openCreatePostModal('drive')" class="px-4 py-2 bg-[#0F4C3A] text-white brand-font rounded-xl text-xs shadow hover:bg-[#082a20] transition flex items-center space-x-1.5">
+                            <span>+ Launch New Drive</span>
+                        </button>
+                    </div>
+
+                    <!-- Posted & Active Donation Drives Section -->
+                    <div class="liquid-glass rounded-3xl p-6 shadow-sm border border-stone-200/60 space-y-4">
+                        <div class="flex items-center justify-between border-b border-stone-200/60 pb-3">
+                            <div>
+                                <h4 class="brand-font text-stone-900 text-sm">Active & Published Donation Drives</h4>
+                                <p class="text-[11px] text-stone-500">Overview of active campaigns, progress goals, and donor registries.</p>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#0F4C3A] text-[10px] font-bold uppercase">3 Active Campaigns</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Active Drive 1 -->
+                            <div class="p-4 rounded-2xl bg-white/80 border border-stone-200/70 space-y-3 shadow-xs flex flex-col justify-between">
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center">
+                                        <span class="px-2 py-0.5 rounded bg-rose-100 text-[#720912] text-[9px] font-bold">Featured Drive</span>
+                                        <span class="text-[10px] text-stone-400">Ends Dec 31</span>
+                                    </div>
+                                    <h5 class="brand-font text-stone-900 text-xs leading-tight">INSTAT Computer Laboratory Modernization & HPC Unit</h5>
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between items-center text-[10px] font-bold">
+                                            <span class="text-[#0F4C3A]">₱45,000 Raised</span>
+                                            <span class="text-stone-500">Goal: ₱100,000 (45%)</span>
+                                        </div>
+                                        <div class="w-full bg-stone-100 rounded-full h-2 overflow-hidden border border-stone-200/60">
+                                            <div class="bg-gradient-to-r from-[#720912] to-[#0F4C3A] h-2 rounded-full" style="width: 45%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+                                    <span class="text-[10px] text-stone-500 font-semibold">18 Donors</span>
+                                    <button onclick="openDriveDonorsModal('INSTAT Computer Laboratory Modernization & HPC Unit', '₱100,000', '₱45,000', 'Upgrading student computer laboratories with modern high-performance computing (HPC) nodes to support high-dimensional data analytics.', 'Landbank: 1234-5678-90 (UPLB Foundation Inc. / INSTAT Lab Fund)', 'hpc')" class="px-3 py-1.5 bg-[#0F4C3A] text-white brand-font rounded-lg text-xs shadow hover:bg-[#082a20] transition">
+                                        View Details & Donors &rarr;
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Active Drive 2 -->
+                            <div class="p-4 rounded-2xl bg-white/80 border border-stone-200/70 space-y-3 shadow-xs flex flex-col justify-between">
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center">
+                                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-[#0F4C3A] text-[9px] font-bold">Scholarship</span>
+                                        <span class="text-[10px] text-stone-400">Ongoing</span>
+                                    </div>
+                                    <h5 class="brand-font text-stone-900 text-xs leading-tight">INSTAT Alumni Student Scholarship Fund</h5>
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between items-center text-[10px] font-bold">
+                                            <span class="text-[#0F4C3A]">₱140,000 Raised</span>
+                                            <span class="text-stone-500">Goal: ₱200,000 (70%)</span>
+                                        </div>
+                                        <div class="w-full bg-stone-100 rounded-full h-2 overflow-hidden border border-stone-200/60">
+                                            <div class="bg-[#0F4C3A] h-2 rounded-full" style="width: 70%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+                                    <span class="text-[10px] text-stone-500 font-semibold">32 Donors</span>
+                                    <button onclick="openDriveDonorsModal('INSTAT Alumni Student Scholarship Fund', '₱200,000', '₱140,000', 'Providing semester stipends and thesis support grants for undergraduate statistics scholars in financial need.', 'GCash Account: 0917-123-4567 (INSTAT Scholarship Fund)', 'scholarship')" class="px-3 py-1.5 bg-[#0F4C3A] text-white brand-font rounded-lg text-xs shadow hover:bg-[#082a20] transition">
+                                        View Details & Donors &rarr;
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Active Drive 3 -->
+                            <div class="p-4 rounded-2xl bg-white/80 border border-stone-200/70 space-y-3 shadow-xs flex flex-col justify-between">
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center">
+                                        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">Facilities</span>
+                                        <span class="text-[10px] text-stone-400">Ongoing</span>
+                                    </div>
+                                    <h5 class="brand-font text-stone-900 text-xs leading-tight">INSTAT Seminar Room AV & Digital Upgrade</h5>
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between items-center text-[10px] font-bold">
+                                            <span class="text-[#0F4C3A]">₱24,000 Raised</span>
+                                            <span class="text-stone-500">Goal: ₱80,000 (30%)</span>
+                                        </div>
+                                        <div class="w-full bg-stone-100 rounded-full h-2 overflow-hidden border border-stone-200/60">
+                                            <div class="bg-amber-600 h-2 rounded-full" style="width: 30%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+                                    <span class="text-[10px] text-stone-500 font-semibold">11 Donors</span>
+                                    <button onclick="openDriveDonorsModal('INSTAT Seminar Room AV & Digital Upgrade', '₱80,000', '₱24,000', 'Modernizing audio-visual equipment and hybrid lecture recording units for academic seminars.', 'Landbank: 0987-6543-21 (UPLB INSTAT Special Fund)', 'av')" class="px-3 py-1.5 bg-[#0F4C3A] text-white brand-font rounded-lg text-xs shadow hover:bg-[#082a20] transition">
+                                        View Details & Donors &rarr;
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Add Donation Drive Button Below Grid -->
+                        <div class="pt-3 border-t border-stone-100 text-center">
+                            <button onclick="openCreatePostModal('drive')" class="w-full py-2.5 px-4 bg-stone-100 hover:bg-emerald-50 text-stone-700 hover:text-[#0F4C3A] border border-stone-200/80 brand-font rounded-xl text-xs transition flex items-center justify-center space-x-2">
+                                <span>+ Create New Donation Drive</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="liquid-glass rounded-3xl p-6 shadow-sm border border-stone-200/60 space-y-4">
+                        <div class="flex items-center justify-between border-b border-stone-200/60 pb-3">
+                            <h4 class="brand-font text-stone-900 text-sm">Submitted Donation Proofs Awaiting Verification</h4>
+                            <span class="text-xs text-[#0F4C3A] font-bold">Auto-Certificate Enabled</span>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="border-b border-stone-200 text-stone-500 uppercase tracking-wider text-[10px] font-bold">
+                                        <th class="py-2.5 px-3">Donor Name</th>
+                                        <th class="py-2.5 px-3">Donation Drive</th>
+                                        <th class="py-2.5 px-3">Amount</th>
+                                        <th class="py-2.5 px-3">Ref Number</th>
+                                        <th class="py-2.5 px-3">Submitted Proof File</th>
+                                        <th class="py-2.5 px-3 text-right">Verification Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="donation-verify-tbody" class="divide-y divide-stone-100 text-stone-700">
+                                    
+                                    <tr class="hover:bg-white/50">
+                                        <td class="py-3 px-3 font-bold text-stone-800">Juan Dela Cruz</td>
+                                        <td class="py-3 px-3">INSTAT Lab Modernization</td>
+                                        <td class="py-3 px-3 font-semibold text-[#720912]">₱2,500.00</td>
+                                        <td class="py-3 px-3 font-mono">GCASH-9982310</td>
+                                        <td class="py-3 px-3">
+                                            <button onclick="inspectProofFile('gcash_proof.png', 'Juan Dela Cruz', '₱2,500.00', 'GCASH-9982310')" class="text-[#0F4C3A] font-bold underline flex items-center space-x-1">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                <span>Inspect gcash_proof.png</span>
+                                            </button>
+                                        </td>
+                                        <td class="py-3 px-3 text-right space-x-1">
+                                            <button onclick="confirmDonationRecord(this, 'Juan Dela Cruz', '₱2,500.00')" class="px-3.5 py-1.5 bg-[#0F4C3A] text-white font-bold rounded-lg text-[10px] shadow hover:bg-[#082a20]">Confirm & Issue Cert</button>
+                                            <button onclick="rejectDonationRecord(this, 'Juan Dela Cruz')" class="px-2.5 py-1.5 bg-stone-200 text-stone-700 font-bold rounded-lg text-[10px] hover:bg-rose-100 hover:text-[#720912]">Reject</button>
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 6. HELPDESK & FAQS TAB (M6.4) -->
+                <div id="admin-tab-helpdesk" class="hidden space-y-6">
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl brand-font text-[#720912]">Inquiry Support Desk & FAQ Manager</h3>
+                            <p class="text-xs text-stone-600">Answer incoming tickets from alumni and manage the central knowledge base repository.</p>
+                        </div>
+                        <button onclick="openCreateFaqModal()" class="px-4 py-2 bg-[#0F4C3A] text-white brand-font rounded-xl text-xs shadow hover:bg-[#082a20] transition">
+                            + Add FAQ Entry
+                        </button>
+                    </div>
+
+                    <!-- Tickets Table Section -->
+                    <div class="liquid-glass rounded-3xl p-6 shadow-sm border border-stone-200/60 space-y-4">
+                        <div class="flex items-center justify-between border-b border-stone-200/60 pb-3">
+                            <h4 class="brand-font text-stone-900 text-sm">Active Inquiry Tickets</h4>
+                            <span class="text-xs text-stone-500">Auto-Email Dispatch Active</span>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="border-b border-stone-200 text-stone-500 uppercase tracking-wider text-[10px] font-bold">
+                                        <th class="py-2.5 px-3">Ticket ID</th>
+                                        <th class="py-2.5 px-3">Alumnus Name</th>
+                                        <th class="py-2.5 px-3">Category</th>
+                                        <th class="py-2.5 px-3">Subject</th>
+                                        <th class="py-2.5 px-3">Status</th>
+                                        <th class="py-2.5 px-3 text-right">Reply Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-stone-100 text-stone-700">
+                                    
+                                    <tr class="hover:bg-white/50">
+                                        <td class="py-3 px-3 font-mono font-bold text-[#720912]">#INQ-2026-051</td>
+                                        <td class="py-3 px-3 font-bold text-stone-800">Juan Dela Cruz</td>
+                                        <td class="py-3 px-3">Alumni Portal & ID</td>
+                                        <td class="py-3 px-3">Alumni Identification Card Renewal & Batch Verification</td>
+                                        <td class="py-3 px-3">
+                                            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Pending Reply</span>
+                                        </td>
+                                        <td class="py-3 px-3 text-right">
+                                            <button onclick="openReplyTicketModal('#INQ-2026-051', 'Juan Dela Cruz', 'Alumni Identification Card Renewal & Batch Verification', 'Good day INSTAT helpdesk, I would like to inquire about the physical card processing steps for batch 2020 graduates.')" class="px-3.5 py-1.5 bg-[#720912] text-white font-bold rounded-lg text-xs shadow hover:bg-[#50060c]">Reply Ticket</button>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="hover:bg-white/50">
+                                        <td class="py-3 px-3 font-mono font-bold text-[#720912]">#INQ-2026-042</td>
+                                        <td class="py-3 px-3 font-bold text-stone-800">Maria Santos</td>
+                                        <td class="py-3 px-3">Documents & Records</td>
+                                        <td class="py-3 px-3">Official Transcript & Syllabus Endorsement</td>
+                                        <td class="py-3 px-3">
+                                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Answered</span>
+                                        </td>
+                                        <td class="py-3 px-3 text-right">
+                                            <button onclick="openReplyTicketModal('#INQ-2026-042', 'Maria Santos', 'Official Transcript & Syllabus Endorsement', 'Resolved: Endorsement letter dispatched to OUR.')" class="px-3.5 py-1.5 bg-stone-200 text-stone-700 font-bold rounded-lg text-xs hover:bg-stone-300">View Thread</button>
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Published FAQ Repository & Management Section -->
+                    <div class="liquid-glass rounded-3xl p-6 shadow-sm border border-stone-200/60 space-y-4">
+                        <div class="border-b border-stone-200/60 pb-3">
+                            <h4 class="brand-font text-stone-900 text-sm">Published FAQ Repository & Knowledge Base</h4>
+                            <p class="text-[11px] text-stone-500">Edit existing FAQs or add new answers displayed in the alumni user Help Center.</p>
+                        </div>
+
+                        <!-- Staff FAQ List Grid -->
+                        <div id="admin-faq-list" class="space-y-3">
+                            
+                            <!-- Staff FAQ Card 1 -->
+                            <div class="admin-faq-card p-4 rounded-2xl bg-white/80 border border-stone-200/70 shadow-xs space-y-2 flex flex-col justify-between" data-faq-id="faq-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="space-y-1">
+                                        <div class="flex items-center space-x-2">
+                                            <span class="faq-cat-badge px-2 py-0.5 rounded bg-rose-100 text-[#720912] text-[9px] font-bold uppercase">Official Records</span>
+                                            <span class="text-[10px] text-stone-400">ID: FAQ-01</span>
+                                        </div>
+                                        <h5 class="faq-question brand-font text-stone-900 text-xs">How do I request an official Transcript of Records (TOR) or Certificate of Graduation?</h5>
+                                        <p class="faq-short text-[11px] text-stone-600">Official transcript requests are processed via the UPLB Office of the University Registrar (OUR) online portal. You can submit an inquiry ticket on INSTATly for endorsement letters.</p>
+                                    </div>
+                                    <div class="flex items-center space-x-1.5 shrink-0">
+                                        <button onclick="openEditFaqModal('faq-1', 'How do I request an official Transcript of Records (TOR) or Certificate of Graduation?', 'Official Records & Certification', 'Official transcript requests are processed via the UPLB Office of the University Registrar (OUR) online portal.', 'Complete Step-by-Step Guide for TOR Request:\n1. Access the UPLB OUR Document Request System.\n2. Fill out the alumnus verification form with your UPLB Student Number.\n3. Attach a scanned valid government ID.\n4. Pay the required clearance fees.', 'Scanned Government ID, Student Number')" class="px-3 py-1.5 bg-stone-100 hover:bg-[#720912] text-stone-700 hover:text-white brand-font rounded-lg text-[11px] transition">
+                                            Edit FAQ
+                                        </button>
+                                        <button onclick="deleteFaq(this, 'How do I request an official TOR?')" class="p-1.5 text-stone-400 hover:text-rose-600 transition" title="Delete FAQ">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Staff FAQ Card 2 -->
+                            <div class="admin-faq-card p-4 rounded-2xl bg-white/80 border border-stone-200/70 shadow-xs space-y-2 flex flex-col justify-between" data-faq-id="faq-2">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="space-y-1">
+                                        <div class="flex items-center space-x-2">
+                                            <span class="faq-cat-badge px-2 py-0.5 rounded bg-emerald-100 text-[#0F4C3A] text-[9px] font-bold uppercase">Giving & Tax</span>
+                                            <span class="text-[10px] text-stone-400">ID: FAQ-02</span>
+                                        </div>
+                                        <h5 class="faq-question brand-font text-stone-900 text-xs">How is my donation verified and acknowledged?</h5>
+                                        <p class="faq-short text-[11px] text-stone-600">After submitting your payment receipt via the Giving tab or Helpdesk, the INSTAT Finance Committee verifies the reference number with receiving banks.</p>
+                                    </div>
+                                    <div class="flex items-center space-x-1.5 shrink-0">
+                                        <button onclick="openEditFaqModal('faq-2', 'How is my donation verified and acknowledged?', 'Giving & Acknowledgment', 'After submitting your payment receipt via the Giving tab or Helpdesk, the INSTAT Finance Committee verifies the reference number with receiving banks.', 'Donation Verification Steps:\n1. Go to Giving tab and click Send Proof.\n2. Attach receipt.\n3. Staff cross-checks reference number.\n4. PDF Certificate auto-generated.', 'Proof of Payment / Bank Transfer Screenshot')" class="px-3 py-1.5 bg-stone-100 hover:bg-[#720912] text-stone-700 hover:text-white brand-font rounded-lg text-[11px] transition">
+                                            Edit FAQ
+                                        </button>
+                                        <button onclick="deleteFaq(this, 'How is my donation verified?')" class="p-1.5 text-stone-400 hover:text-rose-600 transition" title="Delete FAQ">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Staff FAQ Card 3 -->
+                            <div class="admin-faq-card p-4 rounded-2xl bg-white/80 border border-stone-200/70 shadow-xs space-y-2 flex flex-col justify-between" data-faq-id="faq-3">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="space-y-1">
+                                        <div class="flex items-center space-x-2">
+                                            <span class="faq-cat-badge px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[9px] font-bold uppercase">Mentorship</span>
+                                            <span class="text-[10px] text-stone-400">ID: FAQ-03</span>
+                                        </div>
+                                        <h5 class="faq-question brand-font text-stone-900 text-xs">How can alumni participate as SP co-advisers or thesis industry mentors?</h5>
+                                        <p class="faq-short text-[11px] text-stone-600">INSTAT encourages experienced alumni in data science, finance, and biostatistics to co-advise graduating undergraduate students working on applied Special Problems.</p>
+                                    </div>
+                                    <div class="flex items-center space-x-1.5 shrink-0">
+                                        <button onclick="openEditFaqModal('faq-3', 'How can alumni participate as SP co-advisers or thesis industry mentors?', 'Academic Collaboration', 'INSTAT encourages experienced alumni in data science, finance, and biostatistics to co-advise graduating undergraduate students.', 'Mentorship Program Overview:\n1. Set profile to Open to Speaking/Mentoring.\n2. Apply to calls in the feed.\n3. INSTAT Academic Committee matches expertise.', 'Updated CV / LinkedIn Profile')" class="px-3 py-1.5 bg-stone-100 hover:bg-[#720912] text-stone-700 hover:text-white brand-font rounded-lg text-[11px] transition">
+                                            Edit FAQ
+                                        </button>
+                                        <button onclick="deleteFaq(this, 'How can alumni participate as SP co-advisers?')" class="p-1.5 text-stone-400 hover:text-rose-600 transition" title="Delete FAQ">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Add FAQ Entry Button Below List -->
+                        <div class="pt-3 border-t border-stone-100 text-center">
+                            <button onclick="openCreateFaqModal()" class="w-full py-2.5 px-4 bg-stone-100 hover:bg-emerald-50 text-stone-700 hover:text-[#0F4C3A] border border-stone-200/80 brand-font rounded-xl text-xs transition flex items-center justify-center space-x-2">
+                                <span>+ Add New FAQ Entry</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 7. REPORTS & AUDIT LOGS TAB (M7.4 & M7.6) -->
+                <div id="admin-tab-reports" class="hidden space-y-6">
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl brand-font text-[#720912]">System Analytics & Audit Trail</h3>
+                            <p class="text-xs text-stone-600">Export institutional tracer reports and view administrative security activity logs.</p>
+                        </div>
+                        <button onclick="showToast('Exporting complete INSTAT Alumni Report PDF...')" class="px-4 py-2 bg-[#0F4C3A] text-white brand-font rounded-xl text-xs shadow hover:bg-[#082a20] transition flex items-center space-x-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <span>Export Full Report (PDF)</span>
+                        </button>
+                    </div>
+
+                    <!-- Audit Log Table -->
+                    <div class="liquid-glass rounded-3xl p-6 shadow-sm border border-stone-200/60 space-y-4">
+                        <h4 class="brand-font text-stone-900 text-sm border-b border-stone-200/60 pb-2">Administrative Activity Audit Log (M7.6)</h4>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="border-b border-stone-200 text-stone-500 uppercase tracking-wider text-[10px] font-bold">
+                                        <th class="py-2.5 px-3">Timestamp</th>
+                                        <th class="py-2.5 px-3">Staff / Admin User</th>
+                                        <th class="py-2.5 px-3">Action Type</th>
+                                        <th class="py-2.5 px-3">Details & Target Object</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-stone-100 text-stone-700 font-mono text-[11px]">
+                                    <tr class="hover:bg-white/50">
+                                        <td class="py-2.5 px-3">2026-11-04 14:32:10</td>
+                                        <td class="py-2.5 px-3 font-sans font-bold">Prof. Clarissa Ramos</td>
+                                        <td class="py-2.5 px-3 text-[#0F4C3A] font-bold">VERIFY_DONATION</td>
+                                        <td class="py-2.5 px-3">Confirmed REF-8891204 (₱5,000.00) for Juan Dela Cruz</td>
+                                    </tr>
+                                    <tr class="hover:bg-white/50">
+                                        <td class="py-2.5 px-3">2026-11-04 11:15:02</td>
+                                        <td class="py-2.5 px-3 font-sans font-bold">Dr. Aris Dela Rosa</td>
+                                        <td class="py-2.5 px-3 text-[#720912] font-bold">APPROVE_JOB</td>
+                                        <td class="py-2.5 px-3">Approved Job Post #JOB-882 (Senior Data Analyst - FinTech)</td>
+                                    </tr>
+                                    <tr class="hover:bg-white/50">
+                                        <td class="py-2.5 px-3">2026-11-03 09:40:55</td>
+                                        <td class="py-2.5 px-3 font-sans font-bold">Prof. Clarissa Ramos</td>
+                                        <td class="py-2.5 px-3 text-blue-800 font-bold">ANSWER_INQUIRY</td>
+                                        <td class="py-2.5 px-3">Responded to Ticket #INQ-2026-042 (Maria Santos)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 8. ADMIN & STAFF PROFILE TAB -->
+                <div id="admin-tab-profile" class="hidden space-y-6">
+                    <!-- Profile Header Card -->
+                    <div class="liquid-glass rounded-3xl p-6 shadow-sm border border-stone-200/60 space-y-6">
+                        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-stone-200/60">
+                            <div class="flex items-center space-x-4">
+                                <div id="admin-profile-avatar" class="w-20 h-20 rounded-full bg-gradient-to-tr from-[#0F4C3A] to-[#720912] text-white text-3xl brand-font flex items-center justify-center shadow-lg">CR</div>
+                                <div>
+                                    <div class="flex items-center space-x-2">
+                                        <h2 id="admin-profile-name" class="text-2xl brand-font text-stone-900">Prof. Clarissa Ramos</h2>
+                                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#0F4C3A] text-[10px] font-bold uppercase tracking-wider">Verified Institutional Personnel</span>
+                                    </div>
+                                    <p id="admin-profile-designation" class="text-xs text-[#720912] font-bold mt-0.5">Associate Professor & Alumni Affairs Coordinator</p>
+                                    <p class="text-[11px] text-stone-500 mt-0.5">Faculty/Employee ID: EMP-2018-0492 • Institute of Statistics (INSTAT)</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="openAdminEditProfileModal()" class="px-4 py-2 bg-[#720912] text-white rounded-xl text-xs brand-font shadow hover:bg-[#50060c] transition">
+                                    Edit Profile
+                                </button>
+                                <button onclick="handleAdminLogout()" class="px-4 py-2 bg-stone-200 hover:bg-rose-100 text-stone-700 hover:text-[#720912] rounded-xl text-xs brand-font transition">
+                                    Log Out
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2-Column Grid for Details -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            
+                            <!-- Column 1 & 2: Personal Details & System Roles -->
+                            <div class="lg:col-span-2 space-y-5">
+                                
+                                <!-- Box 1: Institutional & Contact Details -->
+                                <div class="p-5 rounded-2xl bg-white/70 border border-stone-200/60 space-y-4 shadow-xs">
+                                    <h3 class="brand-font text-[#720912] text-xs uppercase tracking-wider">Institutional & Contact Information</h3>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                                        <div>
+                                            <label class="block font-bold text-stone-700 mb-1">Full Name</label>
+                                            <input type="text" id="admin-info-fullname" value="Prof. Clarissa Ramos" disabled class="w-full px-3 py-2 rounded-lg liquid-input bg-stone-100/60 text-stone-700">
+                                        </div>
+                                        <div>
+                                            <label class="block font-bold text-stone-700 mb-1">Official Email</label>
+                                            <input type="email" id="admin-info-email" value="cramos@up.edu.ph" disabled class="w-full px-3 py-2 rounded-lg liquid-input bg-stone-100/60 text-stone-700">
+                                        </div>
+                                        <div>
+                                            <label class="block font-bold text-stone-700 mb-1">Office Phone / Extension</label>
+                                            <input type="text" id="admin-info-phone" value="+63 (049) 536-2381 (Ext. 104)" disabled class="w-full px-3 py-2 rounded-lg liquid-input bg-stone-100/60 text-stone-700">
+                                        </div>
+                                        <div>
+                                            <label class="block font-bold text-stone-700 mb-1">Office Location</label>
+                                            <input type="text" id="admin-info-location" value="Room 204, INSTAT Building, UPLB" disabled class="w-full px-3 py-2 rounded-lg liquid-input bg-stone-100/60 text-stone-700">
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <label class="block font-bold text-stone-700 mb-1">Academic Unit & Designation</label>
+                                            <input type="text" id="admin-info-designation" value="Institute of Statistics (INSTAT), College of Arts and Sciences, UPLB" disabled class="w-full px-3 py-2 rounded-lg liquid-input bg-stone-100/60 text-stone-700">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Box 2: Assigned System Permissions & Scope (M7.5) -->
+                                <div class="p-5 rounded-2xl bg-white/70 border border-stone-200/60 space-y-3 shadow-xs">
+                                    <div class="flex items-center justify-between">
+                                        <h3 class="brand-font text-[#0F4C3A] text-xs uppercase tracking-wider">Assigned Administrative Role & System Permissions (M7.5)</h3>
+                                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-[#0F4C3A] text-[9px] font-bold">Staff / Admin Privilege</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1">
+                                        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/60 flex items-center space-x-2.5">
+                                            <span class="text-[#0F4C3A] font-bold">✓</span>
+                                            <div>
+                                                <strong class="block text-stone-800 text-[11px]">Identity Verification</strong>
+                                                <span class="text-[10px] text-stone-500">Review unmatched alumni sign-ups</span>
+                                            </div>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/60 flex items-center space-x-2.5">
+                                            <span class="text-[#0F4C3A] font-bold">✓</span>
+                                            <div>
+                                                <strong class="block text-stone-800 text-[11px]">Donation Verification</strong>
+                                                <span class="text-[10px] text-stone-500">Confirm bank receipts & issue certs</span>
+                                            </div>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/60 flex items-center space-x-2.5">
+                                            <span class="text-[#0F4C3A] font-bold">✓</span>
+                                            <div>
+                                                <strong class="block text-stone-800 text-[11px]">Content Moderation</strong>
+                                                <span class="text-[10px] text-stone-500">Publish announcements, events & calls</span>
+                                            </div>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/60 flex items-center space-x-2.5">
+                                            <span class="text-[#0F4C3A] font-bold">✓</span>
+                                            <div>
+                                                <strong class="block text-stone-800 text-[11px]">Helpdesk & FAQ Manager</strong>
+                                                <span class="text-[10px] text-stone-500">Reply tickets & edit knowledge base</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Column 3: Recent Activity & Security Settings -->
+                            <div class="space-y-5">
+                                
+                                <!-- Box 3: Recent Administrative Activity -->
+                                <div class="p-5 rounded-2xl bg-white/70 border border-stone-200/60 space-y-3 shadow-xs text-xs">
+                                    <h3 class="brand-font text-[#720912] text-xs uppercase tracking-wider border-b border-stone-200/60 pb-2">My Recent Actions</h3>
+                                    <div class="space-y-2.5 text-stone-700 text-[11px]">
+                                        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200/50 space-y-0.5">
+                                            <div class="flex justify-between font-bold text-stone-800">
+                                                <span>Verified Donation Record</span>
+                                                <span class="text-[9px] text-stone-400">14:32</span>
+                                            </div>
+                                            <p class="text-[10px] text-stone-500">Confirmed REF-8891204 (₱2,500.00)</p>
+                                        </div>
+                                        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200/50 space-y-0.5">
+                                            <div class="flex justify-between font-bold text-stone-800">
+                                                <span>Answered Ticket #INQ-2026-042</span>
+                                                <span class="text-[9px] text-stone-400">Yesterday</span>
+                                            </div>
+                                            <p class="text-[10px] text-stone-500">Sent transcript endorsement resolution</p>
+                                        </div>
+                                        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200/50 space-y-0.5">
+                                            <div class="flex justify-between font-bold text-stone-800">
+                                                <span>Published Announcement</span>
+                                                <span class="text-[9px] text-stone-400">2 days ago</span>
+                                            </div>
+                                            <p class="text-[10px] text-stone-500">Welcoming New Faculty A.Y. 2026-2027</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Box 4: Security & Credentials -->
+                                <div class="p-5 rounded-2xl bg-white/70 border border-stone-200/60 space-y-3 shadow-xs text-xs">
+                                    <h3 class="brand-font text-[#0F4C3A] text-xs uppercase tracking-wider border-b border-stone-200/60 pb-2">Security & Login Credentials</h3>
+                                    <div class="space-y-2 text-stone-700">
+                                        <div class="flex justify-between items-center">
+                                            <div>
+                                                <strong class="block text-stone-800">Two-Factor Auth (2FA)</strong>
+                                                <span class="text-[10px] text-stone-500">UP Mail Authenticator</span>
+                                            </div>
+                                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-[#0F4C3A] font-bold text-[9px]">Enabled</span>
+                                        </div>
+                                        <div class="flex justify-between items-center pt-2 border-t border-stone-100">
+                                            <div>
+                                                <strong class="block text-stone-800">Last Password Change</strong>
+                                                <span class="text-[10px] text-stone-500">30 days ago</span>
+                                            </div>
+                                            <button onclick="showToast('Password reset link sent to cramos@up.edu.ph')" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold rounded-lg text-[10px]">Change</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- DIVISION 3 (RIGHT SIDEBAR PANEL): Live Calendar, Annual Tracer Updates, Overdue List -->
+            <aside id="admin-right-sidebar" class="w-80 liquid-glass border-l border-stone-200/60 p-5 space-y-5 overflow-y-auto custom-scrollbar shrink-0 hidden lg:block transition-all duration-300">
+                
+                <!-- 1. Live Administrative Calendar -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b border-stone-200/60 pb-2">
+                        <h3 class="brand-font text-[#720912] text-xs uppercase tracking-wider flex items-center space-x-1.5">
+                            <svg class="w-4 h-4 text-[#720912]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <span>Live Calendar</span>
+                        </h3>
+                        <span class="text-[10px] brand-font text-stone-500">Nov 2026</span>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-white/70 border border-stone-200/60 space-y-2.5 shadow-sm text-xs">
+                        <div class="flex justify-between items-center text-[11px] font-bold text-stone-700">
+                            <button onclick="showToast('Previous month calendar view')" class="hover:text-[#720912]">&lt;</button>
+                            <span>November 2026</span>
+                            <button onclick="showToast('Next month calendar view')" class="hover:text-[#720912]">&gt;</button>
+                        </div>
+                        
+                        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-stone-400 border-b border-stone-100 pb-1">
+                            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-stone-700">
+                            <span class="p-1 text-stone-300">1</span>
+                            <span class="p-1 text-stone-300">2</span>
+                            <span class="p-1 text-stone-300">3</span>
+                            <span class="p-1 rounded-full bg-[#720912] text-white font-bold shadow-xs cursor-pointer" onclick="showToast('Nov 4 (Today): System Operational.')">4</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">5</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">6</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">7</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">8</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">9</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">10</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">11</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">12</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">13</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">14</span>
+                            <span class="p-1 rounded bg-amber-100 text-amber-800 font-bold cursor-pointer" onclick="showToast('Nov 15: Scheduled tracer reminder email batch.')" title="Tracer Reminder Batch">15</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">16</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">17</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">18</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">19</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">20</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">21</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">22</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">23</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">24</span>
+                            <span class="p-1 rounded bg-emerald-100 text-[#0F4C3A] font-bold cursor-pointer" onclick="showToast('Nov 25: INSTAT Alumni Homecoming Event!')" title="Alumni Homecoming">25</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">26</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">27</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">28</span>
+                            <span class="p-1 hover:bg-stone-100 rounded">29</span>
+                            <span class="p-1 rounded bg-rose-100 text-[#720912] font-bold cursor-pointer" onclick="showToast('Nov 30: End of Annual Update Grace Period.')" title="Tracer Grace Period Deadline">30</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Annual Alumni Tracer Study Updates -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b border-stone-200/60 pb-2">
+                        <h3 class="brand-font text-[#0F4C3A] text-xs uppercase tracking-wider flex items-center space-x-1.5">
+                            <svg class="w-4 h-4 text-[#0F4C3A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 012-2h2a2 2 0 012 2v6a2 2 0 01-2 2h-2a2 2 0 01-2-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                            <span>Tracer Study Progress</span>
+                        </h3>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#0F4C3A] text-[9px] font-bold">83% Complete</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white/70 border border-stone-200/60 space-y-3 shadow-sm text-xs">
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between font-bold text-stone-800 text-[11px]">
+                                <span>Annual Compliance Rate</span>
+                                <span class="text-[#0F4C3A]">1,180 / 1,420</span>
+                            </div>
+                            <div class="w-full bg-stone-200 rounded-full h-2 overflow-hidden">
+                                <div class="bg-[#0F4C3A] h-2 rounded-full" style="width: 83%"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-stone-100 space-y-1.5 text-[10px]">
+                            <div class="flex justify-between text-stone-600">
+                                <span>BS Statistics Compliance:</span>
+                                <strong class="font-mono text-stone-800">85% (920/1,080)</strong>
+                            </div>
+                            <div class="flex justify-between text-stone-600">
+                                <span>MS Statistics Compliance:</span>
+                                <strong class="font-mono text-stone-800">80% (192/240)</strong>
+                            </div>
+                            <div class="flex justify-between text-stone-600">
+                                <span>PhD Statistics Compliance:</span>
+                                <strong class="font-mono text-stone-800">78% (68/100)</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Alumni Requiring Information Update -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b border-stone-200/60 pb-2">
+                        <h3 class="brand-font text-[#720912] text-xs uppercase tracking-wider flex items-center space-x-1.5">
+                            <svg class="w-4 h-4 text-[#720912]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <span>Action Req: Tracer Due</span>
+                        </h3>
+                        <span class="px-2 py-0.5 rounded-full bg-rose-100 text-[#720912] text-[9px] font-bold">240 Pending</span>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div class="p-3 rounded-2xl bg-white/80 border border-stone-200/60 shadow-sm space-y-1.5 text-xs">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-bold text-stone-800 text-[11px]">Marco Valenzuela</div>
+                                    <div class="text-[10px] text-stone-500">BS Stat '21 • 2017-98765</div>
+                                </div>
+                                <span class="px-1.5 py-0.5 rounded bg-rose-100 text-[#720912] text-[9px] font-bold">28 Days Overdue</span>
+                            </div>
+                            <div class="flex items-center justify-between pt-1 border-t border-stone-100">
+                                <span class="text-[9px] text-stone-400">Access: Limited</span>
+                                <button onclick="showToast('Tracer update reminder emailed to Marco Valenzuela!')" class="px-2.5 py-1 bg-[#720912] text-white font-bold rounded-lg text-[9px] shadow hover:bg-[#50060c] transition">Nudge Email</button>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-2xl bg-white/80 border border-stone-200/60 shadow-sm space-y-1.5 text-xs">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-bold text-stone-800 text-[11px]">Elena Rostova</div>
+                                    <div class="text-[10px] text-stone-500">MS Stat '19 • 2015-44321</div>
+                                </div>
+                                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">Due Today</span>
+                            </div>
+                            <div class="flex items-center justify-between pt-1 border-t border-stone-100">
+                                <span class="text-[9px] text-stone-400">Access: Active (Grace)</span>
+                                <button onclick="showToast('Tracer update reminder emailed to Elena Rostova!')" class="px-2.5 py-1 bg-[#0F4C3A] text-white font-bold rounded-lg text-[9px] shadow hover:bg-[#082a20] transition">Nudge Email</button>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-2xl bg-white/80 border border-stone-200/60 shadow-sm space-y-1.5 text-xs">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-bold text-stone-800 text-[11px]">Gabriel Lim</div>
+                                    <div class="text-[10px] text-stone-500">BS Stat '19 • 2015-11223</div>
+                                </div>
+                                <span class="px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 text-[9px] font-bold">Due in 5 Days</span>
+                            </div>
+                            <div class="flex items-center justify-between pt-1 border-t border-stone-100">
+                                <span class="text-[9px] text-stone-400">Access: Active</span>
+                                <button onclick="showToast('Tracer update reminder emailed to Gabriel Lim!')" class="px-2.5 py-1 bg-stone-200 text-stone-700 font-bold rounded-lg text-[9px] hover:bg-stone-300 transition">Nudge Email</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="showToast('Bulk update email reminders dispatched to all 240 pending alumni.')" class="w-full py-2 bg-[#0F4C3A] text-white brand-font rounded-xl text-xs hover:bg-[#082a20] transition shadow">
+                        Send Bulk Reminder to All (240)
+                    </button>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </div>
+
+    <!-- ================= ADMIN MODAL OVERLAYS ================= -->
+
+    <!-- Create Content / Feed Post Modal -->
+    <div id="create-post-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 bg-white/95 text-xs">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+                <h3 id="create-post-modal-title" class="text-base brand-font text-[#720912]">Create Content Post</h3>
+                <button onclick="closeCreatePostModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
+            </div>
+            <form onsubmit="handleCreatePostSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Post Type <span class="text-[#720912]">*</span></label>
+                    <select id="post-type-select" required class="w-full px-3 py-2 rounded-lg liquid-input bg-white/80 text-xs">
+                        <option value="Announcement">Announcement (General Update)</option>
+                        <option value="Event">Event (Colloquium / Homecoming)</option>
+                        <option value="Call for Mentors">Call for Speakers / Mentors</option>
+                        <option value="Giving Drive">Giving Drive (Donation Campaign)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Post Title <span class="text-[#720912]">*</span></label>
+                    <input type="text" id="post-title-input" required placeholder="Title of the announcement or event..." class="w-full px-3 py-2 rounded-lg liquid-input">
+                </div>
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Detailed Content / Instructions <span class="text-[#720912]">*</span></label>
+                    <textarea id="post-body-input" rows="4" required placeholder="Write the full content description..." class="w-full px-3 py-2 rounded-lg liquid-input"></textarea>
+                </div>
+                <div class="flex justify-end space-x-2 pt-3 border-t border-stone-200">
+                    <button type="button" onclick="closeCreatePostModal()" class="px-3.5 py-1.5 bg-stone-200 text-stone-700 brand-font rounded-xl hover:bg-stone-300">Cancel</button>
+                    <button type="submit" class="px-5 py-1.5 bg-[#720912] text-white brand-font rounded-xl shadow hover:bg-[#50060c]">Publish to Feed</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Proof Inspection Modal Overlay -->
+    <div id="inspect-proof-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 bg-white/95 text-xs text-stone-800">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+                <h3 class="text-base brand-font text-[#0F4C3A]">Donation Receipt Proof Viewer</h3>
+                <button onclick="closeInspectProofModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
+            </div>
+            
+            <div class="space-y-2">
+                <div><strong>Donor Name:</strong> <span id="proof-modal-donor">Juan Dela Cruz</span></div>
+                <div><strong>Claimed Amount:</strong> <span id="proof-modal-amount" class="text-[#720912] font-bold">₱2,500.00</span></div>
+                <div><strong>Reference Code:</strong> <span id="proof-modal-ref" class="font-mono">GCASH-9982310</span></div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-stone-100 border border-stone-300 text-center space-y-2">
+                <div class="text-[10px] text-stone-500 uppercase font-bold">Simulated Receipt Proof Image</div>
+                <div class="w-full h-40 bg-white border border-stone-300 rounded-lg flex flex-col items-center justify-center text-stone-400 space-y-1">
+                    <svg class="w-8 h-8 text-[#0F4C3A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span id="proof-modal-filename" class="font-mono text-stone-700 text-xs">gcash_proof.png</span>
+                    <span class="text-[9px] text-stone-400">Verified against Landbank/GCash Merchant Records</span>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-stone-200">
+                <button onclick="closeInspectProofModal()" class="px-5 py-1.5 bg-[#0F4C3A] text-white brand-font rounded-xl shadow hover:bg-[#082a20]">Close Viewer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drive Full Details & Donors Inspector Modal Overlay -->
+    <div id="drive-donors-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 bg-white/95 text-xs max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#0F4C3A] text-[10px] font-bold uppercase">Campaign & Donor Overview</span>
+                <button onclick="closeDriveDonorsModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
+            </div>
+            
+            <div>
+                <h3 id="admin-drive-modal-title" class="text-base brand-font text-[#720912]">Drive Title</h3>
+                <p id="admin-drive-modal-desc" class="text-stone-600 text-xs mt-1">Drive description text...</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/60 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                <div class="p-2 rounded-xl bg-white/80">
+                    <span class="block text-stone-400 text-[10px]">Target Goal</span>
+                    <strong id="admin-drive-modal-goal" class="text-stone-900 text-xs brand-font">₱0</strong>
+                </div>
+                <div class="p-2 rounded-xl bg-white/80">
+                    <span class="block text-stone-400 text-[10px]">Confirmed Raised</span>
+                    <strong id="admin-drive-modal-raised" class="text-[#0F4C3A] text-xs brand-font">₱0</strong>
+                </div>
+                <div class="p-2 rounded-xl bg-white/80">
+                    <span class="block text-stone-400 text-[10px]">Official Channel</span>
+                    <strong id="admin-drive-modal-channel" class="text-stone-700 text-[10px] font-mono">Channel Info</strong>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h4 class="brand-font text-stone-900 text-xs uppercase tracking-wider">Confirmed Donor Registry</h4>
+                    <span id="admin-drive-modal-count" class="text-[10px] font-bold text-[#0F4C3A]">0 Donors</span>
+                </div>
+
+                <div class="overflow-x-auto border border-stone-200 rounded-xl">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-stone-50 border-b border-stone-200 text-stone-500 uppercase tracking-wider text-[10px] font-bold">
+                                <th class="py-2 px-3">Donor Name</th>
+                                <th class="py-2 px-3">Amount</th>
+                                <th class="py-2 px-3">Reference No.</th>
+                                <th class="py-2 px-3">Date Confirmed</th>
+                                <th class="py-2 px-3 text-right">Acknowledgment Cert</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-drive-donors-tbody" class="divide-y divide-stone-100 text-stone-700">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center pt-3 border-t border-stone-200">
+                <button onclick="showToast('Donor registry exported to CSV format.')" class="px-3.5 py-1.5 bg-[#0F4C3A] text-white brand-font rounded-xl text-xs hover:bg-[#082a20] transition">
+                    Export Donors (CSV)
+                </button>
+                <button onclick="closeDriveDonorsModal()" class="px-4 py-1.5 bg-stone-200 text-stone-700 brand-font rounded-xl text-xs hover:bg-stone-300">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reply Helpdesk Ticket Modal -->
+    <div id="reply-ticket-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 bg-white/95 text-xs">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+                <h3 id="reply-ticket-id" class="text-base brand-font text-[#720912]">Reply to Ticket #INQ-2026-051</h3>
+                <button onclick="closeReplyTicketModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
+            </div>
+            
+            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
+                <div><strong>Alumnus:</strong> <span id="reply-ticket-alumnus">Juan Dela Cruz</span></div>
+                <div><strong>Subject:</strong> <span id="reply-ticket-subject">Subject title</span></div>
+                <div class="pt-1 text-stone-600 border-t border-stone-200 text-[11px]" id="reply-ticket-message">Message text...</div>
+            </div>
+
+            <form onsubmit="handleSendTicketReply(event)" class="space-y-3">
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Staff Reply Message <span class="text-[#720912]">*</span></label>
+                    <textarea id="staff-reply-text" rows="4" required placeholder="Type official response. This will also be sent to the alumnus email address..." class="w-full px-3 py-2 rounded-lg liquid-input"></textarea>
+                </div>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-stone-200">
+                    <button type="button" onclick="closeReplyTicketModal()" class="px-3.5 py-1.5 bg-stone-200 text-stone-700 brand-font rounded-xl">Cancel</button>
+                    <button type="submit" class="px-5 py-1.5 bg-[#720912] text-white brand-font rounded-xl shadow hover:bg-[#50060c]">Send Reply & Mark Answered</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Attendees List Inspector Modal -->
+    <div id="attendees-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 bg-white/95 text-xs">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+                <h3 id="attendees-modal-title" class="text-base brand-font text-[#0F4C3A]">Registered Attendees List</h3>
+                <button onclick="closeAttendeesModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
+            </div>
+            
+            <div class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar pr-1">
+                <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between">
+                    <div>
+                        <div class="font-bold text-stone-800">Juan Dela Cruz</div>
+                        <div class="text-[10px] text-stone-500">BS Statistics '20 • Senior Data Scientist</div>
+                    </div>
+                    <span class="text-[10px] text-[#0F4C3A] font-bold">✓ Attending</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between">
+                    <div>
+                        <div class="font-bold text-stone-800">Maria Santos</div>
+                        <div class="text-[10px] text-stone-500">BS Statistics '18 • PSA Statistician</div>
+                    </div>
+                    <span class="text-[10px] text-[#0F4C3A] font-bold">✓ Attending</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between">
+                    <div>
+                        <div class="font-bold text-stone-800">Ramon Cruz</div>
+                        <div class="text-[10px] text-stone-500">MS Statistics '16 • Globe Data Lead</div>
+                    </div>
+                    <span class="text-[10px] text-[#0F4C3A] font-bold">✓ Attending</span>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-3 border-t border-stone-200">
+                <button onclick="closeAttendeesModal()" class="px-5 py-1.5 bg-[#0F4C3A] text-white brand-font rounded-xl shadow hover:bg-[#082a20]">Close Viewer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Add / Edit FAQ Modal Overlay -->
+    <div id="admin-faq-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 bg-white/95 text-xs text-stone-800 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+                <h3 id="admin-faq-modal-title" class="text-base brand-font text-[#720912]">Add FAQ Entry</h3>
+                <button onclick="closeFaqAdminModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
+            </div>
+            
+            <form onsubmit="handleSaveFaqSubmit(event)" class="space-y-3">
+                <input type="hidden" id="admin-faq-edit-id" value="">
+                
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Category / Tag <span class="text-[#720912]">*</span></label>
+                    <input type="text" id="admin-faq-category" required placeholder="e.g., Official Records, Giving & Tax, Mentorship, Portal Access" class="w-full px-3 py-2 rounded-lg liquid-input">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">FAQ Question Title <span class="text-[#720912]">*</span></label>
+                    <input type="text" id="admin-faq-question" required placeholder="e.g., How do I renew my physical alumni ID?" class="w-full px-3 py-2 rounded-lg liquid-input">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Short Answer Overview <span class="text-[#720912]">*</span></label>
+                    <textarea id="admin-faq-short" rows="2" required placeholder="Brief 1-2 sentence overview shown on the main FAQ card list..." class="w-full px-3 py-2 rounded-lg liquid-input"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Detailed Instructions / Full Guidelines</label>
+                    <textarea id="admin-faq-full" rows="4" placeholder="Detailed step-by-step instructions displayed when user clicks Read More..." class="w-full px-3 py-2 rounded-lg liquid-input"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Required Prerequisites / Documents</label>
+                    <input type="text" id="admin-faq-docs" placeholder="e.g., Valid Government ID, Student Number" class="w-full px-3 py-2 rounded-lg liquid-input">
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-3 border-t border-stone-200">
+                    <button type="button" onclick="closeFaqAdminModal()" class="px-3.5 py-1.5 bg-stone-200 text-stone-700 brand-font rounded-xl hover:bg-stone-300">Cancel</button>
+                    <button type="submit" class="px-5 py-1.5 bg-[#720912] text-white brand-font rounded-xl shadow hover:bg-[#50060c]">Save FAQ Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Edit Profile Modal Overlay -->
+    <div id="admin-edit-profile-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 bg-white/95 text-xs text-stone-800 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+                <h3 class="text-base brand-font text-[#720912]">Edit Admin Profile Information</h3>
+                <button onclick="closeAdminEditProfileModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
+            </div>
+            
+            <form onsubmit="handleSaveAdminProfile(event)" class="space-y-3">
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Full Name <span class="text-[#720912]">*</span></label>
+                    <input type="text" id="edit-admin-fullname" required class="w-full px-3 py-2 rounded-lg liquid-input">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Academic Designation / Title <span class="text-[#720912]">*</span></label>
+                    <input type="text" id="edit-admin-designation" required class="w-full px-3 py-2 rounded-lg liquid-input">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Official Email Address <span class="text-[#720912]">*</span></label>
+                    <input type="email" id="edit-admin-email" required class="w-full px-3 py-2 rounded-lg liquid-input">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-stone-700 mb-1">Office Phone / Extension</label>
+                        <input type="text" id="edit-admin-phone" class="w-full px-3 py-2 rounded-lg liquid-input">
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-stone-700 mb-1">Office Room Location</label>
+                        <input type="text" id="edit-admin-location" class="w-full px-3 py-2 rounded-lg liquid-input">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Academic Unit & College</label>
+                    <input type="text" id="edit-admin-unit" class="w-full px-3 py-2 rounded-lg liquid-input">
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-3 border-t border-stone-200">
+                    <button type="button" onclick="closeAdminEditProfileModal()" class="px-3.5 py-1.5 bg-stone-200 text-stone-700 brand-font rounded-xl hover:bg-stone-300">Cancel</button>
+                    <button type="submit" class="px-5 py-1.5 bg-[#720912] text-white brand-font rounded-xl shadow hover:bg-[#50060c]">Save Profile Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        function showToast(message) {
+            const banner = document.getElementById('toast-banner');
+            const msg = document.getElementById('toast-message');
+            msg.textContent = message;
+            banner.classList.remove('hidden');
+            setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 3000);
+        }
+
+        /* AUTHENTICATION HANDLERS */
+        function toggleAuthMode(mode) {
+            const loginForm = document.getElementById('login-form-container');
+            const registerForm = document.getElementById('register-form-container');
+            if (mode === 'register') {
+                if (loginForm) loginForm.classList.add('hidden');
+                if (registerForm) registerForm.classList.remove('hidden');
+            } else {
+                if (registerForm) registerForm.classList.add('hidden');
+                if (loginForm) loginForm.classList.remove('hidden');
+            }
+        }
+
+        function handleAdminLoginSubmit(e) {
+            e.preventDefault();
+            document.getElementById('admin-auth-view').classList.add('hidden');
+            document.getElementById('admin-main-app-view').classList.remove('hidden');
+            switchAdminTab('dashboard');
+            showToast('Welcome to INSTATly Admin Desk, Prof. Clarissa Ramos!');
+        }
+
+        function handleAdminLogout() {
+            document.getElementById('admin-main-app-view').classList.add('hidden');
+            document.getElementById('admin-auth-view').classList.remove('hidden');
+            showToast('Logged out from INSTATly Admin Desk.');
+        }
+
+        function toggleAdminPasswordVisibility(fieldId, btn) {
+            const field = document.getElementById(fieldId);
+            if (field.type === 'password') {
+                field.type = 'text';
+                btn.textContent = 'Hide';
+            } else {
+                field.type = 'password';
+                btn.textContent = 'Show';
+            }
+        }
+
+        function switchAdminTab(tabName, btnElement) {
+            const tabs = ['dashboard', 'alumni', 'content', 'jobs', 'donations', 'helpdesk', 'reports', 'profile'];
+            tabs.forEach(t => {
+                const tabEl = document.getElementById('admin-tab-' + t);
+                if (tabEl) tabEl.classList.add('hidden');
+            });
+            const buttons = document.querySelectorAll('.admin-nav-btn');
+            buttons.forEach(b => {
+                b.classList.remove('bg-[#720912]', 'text-white', 'shadow-sm');
+                b.classList.add('text-stone-700');
+            });
+
+            const targetTab = document.getElementById('admin-tab-' + tabName);
+            if (targetTab) targetTab.classList.remove('hidden');
+
+            // Handle Right Sidebar (Division 3) visibility - Expand Profile over 2nd & 3rd Divisions
+            const rightSidebar = document.getElementById('admin-right-sidebar');
+            if (rightSidebar) {
+                if (tabName === 'profile') {
+                    rightSidebar.classList.add('lg:hidden');
+                } else {
+                    rightSidebar.classList.remove('lg:hidden');
+                }
+            }
+
+            if (!btnElement) {
+                btnElement = document.querySelector(`button[onclick*="'${tabName}'"]`);
+            }
+
+            if (btnElement) {
+                btnElement.classList.remove('text-stone-700');
+                btnElement.classList.add('bg-[#720912]', 'text-[#ffffff]', 'shadow-sm');
+            }
+
+            // Update title
+            const titleMap = {
+                'dashboard': 'Dashboard',
+                'alumni': 'Alumni & Identity Verification Desk',
+                'content': 'Content & Feed Management',
+                'jobs': 'Job Opportunity Moderation Desk',
+                'donations': 'Donation Records Verification Desk',
+                'helpdesk': 'Help Desk & FAQ Management',
+                'reports': 'Reports & Audit Logs',
+                'profile': 'Admin & Staff Profile'
+            };
+            document.getElementById('admin-page-title').textContent = titleMap[tabName] || 'Admin Desk';
+        }
+
+        /* VERIFICATION ACTIONS */
+        function approveAccountVerification(btn, name) {
+            const row = btn.closest('tr');
+            row.remove();
+            showToast(`Account for ${name} verified and linked to INSTAT Master Records!`);
+        }
+
+        function rejectAccountVerification(btn, name) {
+            const row = btn.closest('tr');
+            row.remove();
+            showToast(`Account registration for ${name} rejected. Notification email sent.`);
+        }
+
+        /* JOB APPROVAL ACTIONS */
+        function approveJobPost(itemId, title) {
+            document.getElementById(itemId).remove();
+            showToast(`Job posting "${title}" approved and published to alumni feed!`);
+        }
+
+        function rejectJobPost(itemId, title) {
+            const reason = prompt("Enter rejection feedback reason to be emailed to poster:", "Post missing required salary or location information.");
+            if (reason !== null) {
+                document.getElementById(itemId).remove();
+                showToast(`Job posting "${title}" rejected. Rejection reason emailed.`);
+            }
+        }
+
+        /* DONATION VERIFICATION ACTIONS */
+        function confirmDonationRecord(btn, donorName, amount) {
+            const row = btn.closest('tr');
+            row.remove();
+            showToast(`Donation of ${amount} by ${donorName} confirmed! PDF Acknowledgment Certificate automatically generated and emailed.`);
+        }
+
+        function rejectDonationRecord(btn, donorName) {
+            const row = btn.closest('tr');
+            row.remove();
+            showToast(`Donation proof for ${donorName} marked as rejected.`);
+        }
+
+        function inspectProofFile(filename, donor, amount, ref) {
+            document.getElementById('proof-modal-filename').textContent = filename;
+            document.getElementById('proof-modal-donor').textContent = donor;
+            document.getElementById('proof-modal-amount').textContent = amount;
+            document.getElementById('proof-modal-ref').textContent = ref;
+            document.getElementById('inspect-proof-modal').classList.remove('hidden');
+        }
+
+        function closeInspectProofModal() {
+            document.getElementById('inspect-proof-modal').classList.add('hidden');
+        }
+
+        /* CONTENT MODAL HANDLERS */
+        function openCreatePostModal(type) {
+            const typeSelect = document.getElementById('post-type-select');
+            if (type === 'event') typeSelect.value = 'Event';
+            else if (type === 'call') typeSelect.value = 'Call for Mentors';
+            else if (type === 'drive') typeSelect.value = 'Giving Drive';
+            else typeSelect.value = 'Announcement';
+            document.getElementById('create-post-modal').classList.remove('hidden');
+        }
+
+        function closeCreatePostModal() {
+            document.getElementById('create-post-modal').classList.add('hidden');
+        }
+
+        function handleCreatePostSubmit(e) {
+            e.preventDefault();
+            const type = document.getElementById('post-type-select').value;
+            const title = document.getElementById('post-title-input').value;
+            closeCreatePostModal();
+            showToast(`New ${type} "${title}" published to Community Feed!`);
+        }
+
+        function openAttendeesInspectorModal(eventTitle) {
+            document.getElementById('attendees-modal-title').textContent = "Attending Alumni: " + eventTitle;
+            document.getElementById('attendees-modal').classList.remove('hidden');
+        }
+
+        function openInterestsInspectorModal(callTitle) {
+            document.getElementById('attendees-modal-title').textContent = "Interested Alumni: " + callTitle;
+            document.getElementById('attendees-modal').classList.remove('hidden');
+        }
+
+        function closeAttendeesModal() {
+            document.getElementById('attendees-modal').classList.add('hidden');
+        }
+
+        /* HELPDESK TICKET REPLY HANDLERS */
+        function openReplyTicketModal(id, alumnus, subject, msg) {
+            document.getElementById('reply-ticket-id').textContent = "Reply to Ticket " + id;
+            document.getElementById('reply-ticket-alumnus').textContent = alumnus;
+            document.getElementById('reply-ticket-subject').textContent = subject;
+            document.getElementById('reply-ticket-message').textContent = msg;
+            document.getElementById('reply-ticket-modal').classList.remove('hidden');
+        }
+
+        function closeReplyTicketModal() {
+            document.getElementById('reply-ticket-modal').classList.add('hidden');
+        }
+
+        function handleSendTicketReply(e) {
+            e.preventDefault();
+            closeReplyTicketModal();
+            showToast("Reply sent to alumnus email and ticket status updated to Answered!");
+        }
+
+        function openImportMasterListModal() {
+            showToast("Simulating CSV import: 120 new INSTAT graduate records imported successfully.");
+        }
+
+        /* FAQ ADMIN MANAGEMENT HANDLERS */
+        function openCreateFaqModal() {
+            document.getElementById('admin-faq-modal-title').textContent = 'Add FAQ Entry';
+            document.getElementById('admin-faq-edit-id').value = '';
+            document.getElementById('admin-faq-category').value = '';
+            document.getElementById('admin-faq-question').value = '';
+            document.getElementById('admin-faq-short').value = '';
+            document.getElementById('admin-faq-full').value = '';
+            document.getElementById('admin-faq-docs').value = '';
+            document.getElementById('admin-faq-modal').classList.remove('hidden');
+        }
+
+        function openEditFaqModal(faqId, question, category, shortDesc, fullDesc, docs) {
+            document.getElementById('admin-faq-modal-title').textContent = 'Edit FAQ Entry';
+            document.getElementById('admin-faq-edit-id').value = faqId;
+            document.getElementById('admin-faq-category').value = category || '';
+            document.getElementById('admin-faq-question').value = question || '';
+            document.getElementById('admin-faq-short').value = shortDesc || '';
+            document.getElementById('admin-faq-full').value = fullDesc || '';
+            document.getElementById('admin-faq-docs').value = docs || '';
+            document.getElementById('admin-faq-modal').classList.remove('hidden');
+        }
+
+        function closeFaqAdminModal() {
+            document.getElementById('admin-faq-modal').classList.add('hidden');
+        }
+
+        function handleSaveFaqSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('admin-faq-edit-id').value;
+            const category = document.getElementById('admin-faq-category').value;
+            const question = document.getElementById('admin-faq-question').value;
+            const shortDesc = document.getElementById('admin-faq-short').value;
+            const fullDesc = document.getElementById('admin-faq-full').value;
+            const docs = document.getElementById('admin-faq-docs').value;
+
+            if (editId) {
+                // Update existing card
+                const card = document.querySelector(`[data-faq-id="${editId}"]`);
+                if (card) {
+                    card.querySelector('.faq-question').textContent = question;
+                    card.querySelector('.faq-short').textContent = shortDesc;
+                    card.querySelector('.faq-cat-badge').textContent = category;
+                }
+                showToast(`FAQ "${question.substring(0, 30)}..." updated successfully!`);
+            } else {
+                // Add new card dynamically
+                const list = document.getElementById('admin-faq-list');
+                const newId = 'faq-' + Date.now();
+                const newCard = document.createElement('div');
+                newCard.className = 'admin-faq-card p-4 rounded-2xl bg-white/80 border border-stone-200/70 shadow-xs space-y-2 flex flex-col justify-between';
+                newCard.setAttribute('data-faq-id', newId);
+                newCard.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="space-y-1">
+                            <div class="flex items-center space-x-2">
+                                <span class="faq-cat-badge px-2 py-0.5 rounded bg-emerald-100 text-[#0F4C3A] text-[9px] font-bold uppercase">${category}</span>
+                                <span class="text-[10px] text-stone-400">ID: FAQ-NEW</span>
+                            </div>
+                            <h5 class="faq-question brand-font text-stone-900 text-xs">${question}</h5>
+                            <p class="faq-short text-[11px] text-stone-600">${shortDesc}</p>
+                        </div>
+                        <div class="flex items-center space-x-1.5 shrink-0">
+                            <button onclick="openEditFaqModal('${newId}', '${question.replace(/'/g, "\\'")}', '${category.replace(/'/g, "\\'")}', '${shortDesc.replace(/'/g, "\\'")}', '${fullDesc.replace(/'/g, "\\'")}', '${docs.replace(/'/g, "\\'")}')" class="px-3 py-1.5 bg-stone-100 hover:bg-[#720912] text-stone-700 hover:text-white brand-font rounded-lg text-[11px] transition">
+                                Edit FAQ
+                            </button>
+                            <button onclick="deleteFaq(this, '${question.substring(0,25).replace(/'/g, "\\'")}')" class="p-1.5 text-stone-400 hover:text-rose-600 transition" title="Delete FAQ">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(newCard);
+                showToast(`New FAQ entry added to knowledge base!`);
+            }
+
+            closeFaqAdminModal();
+        }
+
+        function deleteFaq(btn, title) {
+            if (confirm(`Are you sure you want to delete the FAQ: "${title}"?`)) {
+                const card = btn.closest('.admin-faq-card');
+                if (card) card.remove();
+                showToast(`FAQ removed from published repository.`);
+            }
+        }
+
+        /* DONATION DRIVE & DONORS INSPECTOR HANDLERS */
+        const mockDonorsData = {
+            'hpc': [
+                { name: 'Juan Dela Cruz', amount: '₱5,000.00', ref: 'REF-8891204', date: 'Jan 15, 2026', cert: 'Issued #2026-089' },
+                { name: 'Maria Santos', amount: '₱10,000.00', ref: 'GCASH-9912441', date: 'Feb 02, 2026', cert: 'Issued #2026-092' },
+                { name: 'Ramon Cruz', amount: '₱15,000.00', ref: 'LBP-7761209', date: 'Feb 18, 2026', cert: 'Issued #2026-104' },
+                { name: 'Dr. Aris Dela Rosa', amount: '₱15,000.00', ref: 'BPI-4410982', date: 'Mar 01, 2026', cert: 'Issued #2026-118' }
+            ],
+            'scholarship': [
+                { name: 'Ana Perez', amount: '₱20,000.00', ref: 'BDO-8871923', date: 'Jan 10, 2026', cert: 'Issued #2026-077' },
+                { name: 'Gabriel Lim', amount: '₱50,000.00', ref: 'LBP-9981245', date: 'Jan 22, 2026', cert: 'Issued #2026-084' },
+                { name: 'Elena Rostova', amount: '₱70,000.00', ref: 'GCASH-3321901', date: 'Feb 12, 2026', cert: 'Issued #2026-099' }
+            ],
+            'av': [
+                { name: 'Prof. Clarissa Ramos', amount: '₱10,000.00', ref: 'REF-5510928', date: 'Feb 05, 2026', cert: 'Issued #2026-095' },
+                { name: 'Marco Valenzuela', amount: '₱14,000.00', ref: 'GCASH-8812904', date: 'Mar 10, 2026', cert: 'Issued #2026-125' }
+            ]
+        };
+
+        function openDriveDonorsModal(title, goal, raised, desc, channel, driveKey) {
+            document.getElementById('admin-drive-modal-title').textContent = title;
+            document.getElementById('admin-drive-modal-goal').textContent = goal;
+            document.getElementById('admin-drive-modal-raised').textContent = raised;
+            document.getElementById('admin-drive-modal-desc').textContent = desc;
+            document.getElementById('admin-drive-modal-channel').textContent = channel;
+
+            const tbody = document.getElementById('admin-drive-donors-tbody');
+            tbody.innerHTML = '';
+            
+            const donors = mockDonorsData[driveKey] || mockDonorsData['hpc'];
+            document.getElementById('admin-drive-modal-count').textContent = donors.length + ' Confirmed Donors';
+
+            donors.forEach(d => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-stone-50';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-bold text-stone-800">${d.name}</td>
+                    <td class="py-2.5 px-3 font-semibold text-[#0F4C3A]">${d.amount}</td>
+                    <td class="py-2.5 px-3 font-mono text-[10px] text-stone-500">${d.ref}</td>
+                    <td class="py-2.5 px-3 text-stone-600">${d.date}</td>
+                    <td class="py-2.5 px-3 text-right"><span class="px-2 py-0.5 rounded bg-emerald-100 text-[#0F4C3A] text-[9px] font-bold">${d.cert}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('drive-donors-modal').classList.remove('hidden');
+        }
+
+        function closeDriveDonorsModal() {
+            document.getElementById('drive-donors-modal').classList.add('hidden');
+        }
+
+        /* ADMIN PROFILE EDIT HANDLERS */
+        function openAdminEditProfileModal() {
+            document.getElementById('edit-admin-fullname').value = document.getElementById('admin-info-fullname').value;
+            document.getElementById('edit-admin-designation').value = document.getElementById('admin-profile-designation').textContent;
+            document.getElementById('edit-admin-email').value = document.getElementById('admin-info-email').value;
+            document.getElementById('edit-admin-phone').value = document.getElementById('admin-info-phone').value;
+            document.getElementById('edit-admin-location').value = document.getElementById('admin-info-location').value;
+            document.getElementById('edit-admin-unit').value = document.getElementById('admin-info-designation').value;
+            document.getElementById('admin-edit-profile-modal').classList.remove('hidden');
+        }
+
+        function closeAdminEditProfileModal() {
+            document.getElementById('admin-edit-profile-modal').classList.add('hidden');
+        }
+
+        function handleSaveAdminProfile(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('edit-admin-fullname').value;
+            const designation = document.getElementById('edit-admin-designation').value;
+            const email = document.getElementById('edit-admin-email').value;
+            const phone = document.getElementById('edit-admin-phone').value;
+            const location = document.getElementById('edit-admin-location').value;
+            const unit = document.getElementById('edit-admin-unit').value;
+
+            // Generate initials
+            const initials = fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'CR';
+
+            // Update Header & Avatar
+            document.getElementById('admin-header-staff-name').textContent = fullName;
+            document.getElementById('admin-header-avatar').textContent = initials;
+            document.getElementById('admin-profile-avatar').textContent = initials;
+            document.getElementById('admin-profile-name').textContent = fullName;
+            document.getElementById('admin-profile-designation').textContent = designation;
+
+            // Update Profile Tab Inputs
+            document.getElementById('admin-info-fullname').value = fullName;
+            document.getElementById('admin-info-email').value = email;
+            document.getElementById('admin-info-phone').value = phone;
+            document.getElementById('admin-info-location').value = location;
+            document.getElementById('admin-info-designation').value = unit;
+
+            // Prepend entry to "My Recent Actions" log list
+            const recentActionsContainer = document.querySelector('#admin-tab-profile .space-y-2\\.5');
+            if (recentActionsContainer) {
+                const actionDiv = document.createElement('div');
+                actionDiv.className = 'p-2.5 rounded-xl bg-stone-50 border border-stone-200/50 space-y-0.5';
+                actionDiv.innerHTML = `
+                    <div class="flex justify-between font-bold text-stone-800">
+                        <span>Updated Admin Profile Information</span>
+                        <span class="text-[9px] text-stone-400">Just Now</span>
+                    </div>
+                    <p class="text-[10px] text-stone-500">Updated contact & institutional profile details</p>
+                `;
+                recentActionsContainer.insertBefore(actionDiv, recentActionsContainer.firstChild);
+            }
+
+            closeAdminEditProfileModal();
+            showToast('Admin profile information updated successfully!');
+        }
+    </script>
+</body>
+</html>
